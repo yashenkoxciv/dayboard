@@ -1,7 +1,6 @@
 """Task forms, goals, checklists, and history labels (Russian, Kazakh)."""
 MESSAGES = {
     "Drag to change priority": ("Перетащите, чтобы изменить приоритет", "Басымдықты өзгерту үшін сүйреңіз"),
-    "Drag the handle to prioritize · highest first": ("Перетаскивайте за маркер · важное выше", "Тұтқадан сүйреңіз · маңыздысы жоғарыда"),
     "Couldn't save task priority. Please try again.": ("Не удалось сохранить приоритет. Попробуйте ещё раз.", "Тапсырма басымдығын сақтау мүмкін болмады. Қайталап көріңіз."),
     "Task": ("Задача", "Тапсырма"),
     "New task": ("Новая задача", "Жаңа тапсырма"),
