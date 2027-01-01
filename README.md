@@ -4,6 +4,12 @@ Dayboard is a desktop-first personal task manager built with Python and [Flet](h
 
 The goal is to keep daily planning focused without losing unfinished work or the context behind a task. Tasks are saved locally; no account or cloud service is required.
 
+## Screenshot
+
+![Dayboard desktop task manager with Yesterday, Today, and Tomorrow panels](docs/dayboard.png)
+
+*Desktop board on Windows 11, showing task statuses, tags, and daily planning panels.*
+
 ## Features
 
 - **Three-day board:** side-by-side day panels on wide windows and period tabs on narrow windows.
