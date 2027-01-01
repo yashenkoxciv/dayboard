@@ -69,6 +69,8 @@ These folders are suggestions for files you or your agent save. Dayboard does **
 
 The existing versioned Dayboard backup format is unchanged. A full export includes tasks, goals, original database metadata, and the new agent-import receipt collection. Old backups without receipts remain valid. Import uses non-overwriting ID merge; it is not synchronization. The imported-record count includes receipt records as well as tasks and goals.
 
+A checked-in [demo backup](examples/dayboard-demo.json) and [guided walkthrough](DEMO_WORKSPACE.md) demonstrate a full export containing 9 task records and 3 goal records. Its archived tasks remain in the same task collection, its goal links survive import, and its status histories drive the documented report totals. It contains no agent-import receipts; those are added only when an agent bundle is confirmed. The fixed sample is a functional tour, not a storage-scale benchmark. Use a separate browser profile or fresh installation to explore without mixing demo records into everyday work.
+
 Preferences remain device-local and are not included in workspace backups. Preview, published web, and installed apps each have separate storage. Browser storage can be cleared or evicted; preview data is not a substitute for an installed workspace and off-device backup.
 
 Backups and agent files are not encrypted. Receipt files contain identifiers; agent bundles can contain private task text. Keep them out of public repositories unless intentionally sharing them.

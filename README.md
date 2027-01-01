@@ -8,7 +8,17 @@ The goal is to keep daily planning focused without losing unfinished work or the
 
 ![Dayboard desktop task manager with Yesterday, Today, and Tomorrow panels](docs/dayboard.png)
 
-*Desktop board on Windows 11, showing task statuses, tags, and daily planning panels.*
+*Windows 11 desktop board populated from the downloadable demo backup, January 1, 2027.*
+
+[Goals screenshot](docs/dayboard-goals.png) · [Summary screenshot](docs/dayboard-summary.png)
+
+## Try the demo workspace
+
+Download [dayboard-demo.json](docs/examples/dayboard-demo.json), then open **Backup → Import JSON backup**. It is a complete, importable workspace containing **3 goals and 9 tasks**: an achieved goal, a partially completed goal, an empty goal, independent tasks, checklists, notes, archived work, and a task that was reopened and completed again.
+
+Use a fresh installation or separate browser profile for a clean demo. Importing into an existing workspace adds the demo records alongside your own; export your personal backup first. Reimporting does not overwrite or reset existing records. This file is a full backup, **not** an agent proposal.
+
+Follow the [demo walkthrough](docs/DEMO_WORKSPACE.md) for the complete task list, checklist/goal exercises, language and timer tour, and expected report totals. Before editing the tasks, **Summary → All time** shows **5 completed tasks**, **1 reopening**, and **5 h New / 7 h Ongoing / 30 m Done**. The snapshot uses fixed January 2027 dates: on later imports, unfinished work rolls forward and older completions appear in Archive. Device preferences and Pomodoro sessions are not included.
 
 ## Features
 
@@ -110,6 +120,8 @@ The JSON file is a backup container, not a plain task list intended for manual e
 
 For an exact transfer to another device, import into a fresh workspace. After import, unfinished tasks from past days roll forward to Today.
 
+The checked-in [demo workspace backup](docs/examples/dayboard-demo.json) uses this same full-backup format. See its [walkthrough and date behavior](docs/DEMO_WORKSPACE.md) before importing it.
+
 ### Storage and privacy
 
 - Data stays in the local database; there is no account system or automatic cloud sync.
@@ -129,7 +141,8 @@ Open **Backup → Open agent integrations** to open or paste an agent's JSON pro
 
 - [Integration protocol and agent instructions](docs/AGENT_INTEGRATION.md)
 - [JSON Schema](docs/agent-bundle.schema.json)
-- [Starter bundle](docs/examples/agent-bundle.json)
+- [Agent starter bundle](docs/examples/agent-bundle.json) — creates new work through agent review
+- [Full demo workspace and walkthrough](docs/DEMO_WORKSPACE.md) — loads saved task states through backup import
 - [Repository agent guide](AGENTS.md)
 
 This is a local, user-approved import workflow, not an HTTP/MCP server, watched folder, or unattended database API.

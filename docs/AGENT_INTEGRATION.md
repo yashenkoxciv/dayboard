@@ -15,6 +15,13 @@ Any agent capable of producing a UTF-8 JSON file can propose new Dayboard goals 
 
 The entire set of goals, tasks and its replay-protection receipt is committed in one database batch. Existing user content is never updated or deleted by this protocol. The normal app workflow remains available without agents or goals.
 
+## Two different sample files
+
+- [Full demo workspace backup](examples/dayboard-demo.json): 3 goals and 9 tasks with saved statuses, checklists, and histories. Load it through **Backup → Import JSON backup**; explore it with the [demo walkthrough](DEMO_WORKSPACE.md). It is not an agent proposal and is rejected by agent validation.
+- [Agent starter bundle](examples/agent-bundle.json): editable plain JSON proposing new goals and tasks. Load it through **Backup → Open agent integrations**. Tasks start New with unchecked items; it does not recreate the demo's completed work or status histories.
+
+The demo's reading-list task illustrates goal-less work, its field-guide tasks illustrate goal grouping, and its empty reading-habit goal illustrates goal-only planning. Agents can propose those shapes, but must never fabricate completion histories. To extend a goal from the demo, copy its real ID from that goal's route after importing; do not assume IDs from titles or invent them. The starter bundle is a separate planning request, not a receipt already present in the demo backup.
+
 ## Request format
 
 ```json
