@@ -1,0 +1,105 @@
+# Dayboard
+
+Dayboard is a desktop-first personal task manager built with Python and [Flet](https://flet.dev/). It combines a lightweight task workflow with space for descriptions, notes, and tags, organized around three days: **Yesterday**, **Today**, and **Tomorrow**.
+
+The goal is to keep daily planning focused without losing unfinished work or the context behind a task. Tasks are saved locally; no account or cloud service is required.
+
+## Features
+
+- **Three-day board:** side-by-side day panels on wide windows and period tabs on narrow windows.
+- **Task workflow:** New → Ongoing → Done, with the option to reopen completed tasks.
+- **Task details:** title, description, notes, one or more tags, creation date, last status-change date, planned date, and completion date when applicable.
+- **Quick actions:** start a task, mark it done, defer it to tomorrow, or bring it back to today.
+- **Automatic daily rollover:** unfinished work moves forward instead of being left behind.
+- **Search:** find tasks by title, description, notes, or tags on the board and in the archive.
+- **Archive:** retain older completed tasks together with their notes and dates.
+- **Local persistence:** tasks survive app restarts on the same device and workspace.
+- **Portable backups:** export and import a versioned JSON backup.
+- **Adaptive appearance:** a muted violet theme that follows the system's light or dark mode.
+
+## How the board works
+
+| Period | Tasks shown |
+| --- | --- |
+| Yesterday | Only tasks completed yesterday. |
+| Today | Tasks planned for today, unfinished tasks carried over from previous days, and tasks completed today. |
+| Tomorrow | Unfinished tasks deferred or created for tomorrow. |
+| Archive | Completed tasks older than yesterday. |
+
+New tasks can be planned for Today or Tomorrow and begin with the **New** status. Each task requires a title and at least one tag; tags are entered as a comma-separated list.
+
+Day boundaries follow the device's local calendar. The app checks for a new day while open and applies rollover when loading tasks. Moving an unfinished task to another day does not change its status-change timestamp. Completing a task records today's completion date. Reopening it returns it to Today with the Ongoing status.
+
+Editing a completed task's details preserves its completion date and status.
+
+## Typical workflow
+
+1. Select **New task** and enter a title, tags, and any useful context.
+2. Choose Today or Tomorrow and save the task.
+3. Open a task card to read its details or edit its description and notes.
+4. Start the task to move it from New to Ongoing.
+5. Mark it Done when finished, or use **Move to tomorrow** when today is full.
+6. Browse the Archive to revisit older completed work.
+
+## Backups and transfer
+
+Open **Backup** from the navigation to export or import a workspace.
+
+### Export
+
+**Export JSON backup** creates a `dayboard-YYYY-MM-DD.json` file containing a complete encoded database archive. It includes task records, IDs, notes, tags, and original database timestamps.
+
+The JSON file is a backup container, not a plain task list intended for manual editing.
+
+### Import
+
+**Import JSON backup** adds records that are missing from the current workspace. Existing records with the same ID are **kept unchanged**, even when the backup contains a newer version. Import is therefore a non-overwriting merge, not synchronization.
+
+For an exact transfer to another device, import into a fresh workspace. After import, unfinished tasks from past days roll forward to Today.
+
+### Storage and privacy
+
+- Data stays in the local database; there is no account system or automatic cloud sync.
+- The Studio preview, a published web app, and installed apps each have separate local storage.
+- Browser storage can be cleared by the browser or the user. Keep regular backups of important work.
+- Backup files are **not encrypted** and contain recoverable task content. Store them somewhere appropriate for the sensitivity of your notes.
+
+## Technology and structure
+
+The project uses **Python 3.12+**, **Flet**, and **fletbase-sdk** for its local database. Dependencies and app metadata are declared in `pyproject.toml`.
+
+The interface uses declarative Flet components, hooks, shared observable state, and router-based navigation. Screens call application actions; persistence and file dialogs are kept outside the views.
+
+```text
+pyproject.toml             Project metadata and dependencies
+src/
+  main.py                 Application entry point, themes, and logging
+  app.py                  Contexts, lifecycle, and routes
+  theme.py                Shared design tokens
+  models.py               Immutable task records and form drafts
+  tasks.py                Scheduling rules, validation, and formatting
+  state.py                Observable state and persistence actions
+  storage.py              Typed local database access
+  backup.py               Versioned JSON backup encoding and validation
+  services/backups.py     Save/open file dialogs
+  components/             Screen shell, task cards, panels, and feedback
+  views/                  Board, task details, forms, archive, and backups
+  assets/icon.svg         Application icon
+```
+
+### Main routes
+
+| Route | Screen |
+| --- | --- |
+| `/` | Three-day board |
+| `/tasks/new` | Create task |
+| `/tasks/:id` | Task details |
+| `/tasks/:id/edit` | Edit task |
+| `/archive` | Older completed tasks |
+| `/backup` | Backup and transfer |
+
+## Working in Flet Studio
+
+Open the project and use **Run** to launch the preview. Project dependencies are installed from `pyproject.toml`. The primary layout is designed for desktop use, with adaptive layouts for narrower windows.
+
+Use the preview to create and organize tasks, but export a backup before moving your workspace to an installed app or another device.
