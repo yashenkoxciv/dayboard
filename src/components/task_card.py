@@ -23,7 +23,8 @@ def Tag(label: str):
 def StatusLabel(status: str):
     t = use_translation()
     return ft.Row(tight=True, spacing=theme.Space.S, controls=[
-        ft.Icon(ft.Icons.CHECK_CIRCLE if status == "done" else ft.Icons.SCHEDULE,
+        ft.Icon({"new": ft.Icons.RADIO_BUTTON_UNCHECKED, "ongoing": ft.Icons.PLAY_CIRCLE,
+                 "done": ft.Icons.CHECK_CIRCLE}.get(status, ft.Icons.RADIO_BUTTON_UNCHECKED),
                 size=theme.ICON_SIZE, color=ft.Colors.PRIMARY if status != "new" else ft.Colors.OUTLINE),
         ft.Text(t(STATUSES.get(status, status)), theme_style=theme.Text.LABEL,
                 color=ft.Colors.ON_SURFACE_VARIANT),
@@ -56,9 +57,9 @@ def TaskCard(task: Task, reorderable: bool = False):
     buttons = []
     if task.status != "done":
         for icon, tooltip, handler in [
-            (ft.Icons.CALENDAR_TODAY if is_tomorrow else ft.Icons.ARROW_FORWARD,
+            (ft.Icons.CALENDAR_TODAY if is_tomorrow else ft.Icons.NORTH_EAST,
              "Move to today" if is_tomorrow else "Move to tomorrow", move),
-            (ft.Icons.SCHEDULE if task.status == "new" else ft.Icons.CHECK_CIRCLE,
+            (ft.Icons.PLAY_CIRCLE if task.status == "new" else ft.Icons.CHECK_CIRCLE,
              "Start task" if task.status == "new" else "Mark done", advance),
         ]:
             buttons.append(ft.IconButton(icon, tooltip=t(tooltip), on_click=handler,

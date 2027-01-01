@@ -32,9 +32,10 @@ def TaskActions(task: Task):
 
     return ft.Row(wrap=True, spacing=theme.Space.M, controls=[
         ft.FilledButton(t({"new": "Start task", "ongoing": "Mark done", "done": "Reopen task"}[task.status]),
-                        key="change-status", icon=ft.Icons.CHECK_CIRCLE if task.status == "ongoing" else ft.Icons.SCHEDULE,
+                        key="change-status", icon={"new": ft.Icons.PLAY_CIRCLE, "ongoing": ft.Icons.CHECK_CIRCLE,
+                                                   "done": ft.Icons.REPLAY}[task.status],
                         on_click=change, disabled=busy),
         *([ft.OutlinedButton(t("Move to today" if tomorrow else "Move to tomorrow"), key="move-task",
-                             icon=ft.Icons.CALENDAR_TODAY if tomorrow else ft.Icons.ARROW_FORWARD,
+                             icon=ft.Icons.CALENDAR_TODAY if tomorrow else ft.Icons.NORTH_EAST,
                              on_click=move, disabled=busy)] if task.status != "done" else []),
     ])
