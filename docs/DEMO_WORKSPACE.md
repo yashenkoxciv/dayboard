@@ -16,7 +16,9 @@ Import is a non-overwriting merge. Importing this file again does not duplicate 
 
 ### Dates and screenshots
 
-This is a fixed snapshot anchored to **January 1, 2027**, with status timestamps carrying a **UTC+05:00** offset. The screenshots show the Windows 11 preview at 1280 × 720 on that date. Import does not rebase dates or rewrite history.
+This is a fixed snapshot anchored to **January 1, 2027**, with status timestamps carrying a **UTC+05:00** offset. The screenshots were refreshed on **January 2, 2027** using the current Windows 11 preview at **1280 × 720**, in English and Dark mode. They include drag-to-prioritize handles, the upper-right Tomorrow arrow, and distinct New / Ongoing / Done icons. Import does not rebase dates or rewrite history.
+
+The refreshed board therefore shows **1 task Yesterday, 4 Today, and 0 Tomorrow**, with **4 older completions in Archive**. Goals still show 1 / 3, 2 / 2, and 0 / 0; the Summary screenshot uses **All time** and retains the original totals. The downloadable backup is unchanged.
 
 On later dates, unfinished tasks planned in the past roll forward to Today, completed tasks move naturally into Archive, and Tomorrow can be empty. Choose **Summary → All time** to retain the report below regardless of today's date. Displayed timestamps use your device's time zone. The day-panel counts below describe the reference date, not a promise of identical panels forever.
 

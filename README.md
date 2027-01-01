@@ -8,7 +8,7 @@ The goal is to keep daily planning focused without losing unfinished work or the
 
 ![Dayboard desktop task manager with Yesterday, Today, and Tomorrow panels](docs/dayboard.png)
 
-*Windows 11 desktop board populated from the downloadable demo backup, January 1, 2027.*
+*Current Windows 11 desktop UI populated from the downloadable demo backup, captured January 2, 2027 at 1280 × 720. Includes drag handles and refreshed status/action icons; unfinished demo work has rolled into Today.*
 
 [Goals screenshot](docs/dayboard-goals.png) · [Summary screenshot](docs/dayboard-summary.png)
 
