@@ -37,6 +37,32 @@ def SettingChoice(field: str, label: str, value, choices: dict, save, busy: bool
 
 
 @ft.component
+def AboutContent():
+    t = use_translation()
+    repository = "https://github.com/yashenkoxciv/dayboard"
+    links = [
+        ("Project on GitHub", repository),
+        ("Documentation", f"{repository}/blob/HEAD/README.md"),
+        ("Demo walkthrough", f"{repository}/blob/HEAD/docs/DEMO_WORKSPACE.md"),
+        ("Agent integrations", f"{repository}/blob/HEAD/docs/AGENT_INTEGRATION.md"),
+    ]
+    return ft.Column(tight=True, spacing=theme.Space.L,
+        horizontal_alignment=ft.CrossAxisAlignment.STRETCH, controls=[
+            ft.Text("Dayboard", theme_style=theme.Text.HEADLINE, color=ft.Colors.ON_SURFACE),
+            ft.Text(t("A desktop-first personal task manager built with Python and Flet."),
+                color=ft.Colors.ON_SURFACE),
+            ft.Text(t("Plan Yesterday, Today, and Tomorrow with optional goals, checklists, completed-work summaries, and a Pomodoro timer."),
+                color=ft.Colors.ON_SURFACE_VARIANT),
+            ft.Text(t("Your workspace stays on this device. No account or cloud sync is required; JSON backups let you transfer it."),
+                color=ft.Colors.ON_SURFACE_VARIANT),
+            ft.Text(t("Created by {author}", author="yashenkoxciv"),
+                theme_style=theme.Text.LABEL, color=ft.Colors.ON_SURFACE_VARIANT),
+            *[ft.OutlinedButton(content=t(label), url=url, tooltip=url)
+              for label, url in links],
+        ])
+
+
+@ft.component
 def SettingsScreen():
     t = use_translation()
     run_action, _ = use_feedback()
@@ -95,6 +121,7 @@ def SettingsScreen():
                         ft.Text(t("A long break follows every four focus sessions. Running or paused sessions keep their current duration until Reset or the next session."),
                                 theme_style=theme.Text.LABEL, color=ft.Colors.ON_SURFACE_VARIANT),
                     ]),
+                    SettingsSection("About", [AboutContent()]),
                     ft.Text(t("Saving…" if busy else saved), key="settings-result", color=ft.Colors.PRIMARY),
                     ft.Text(t("Task backups are managed in Backup. These device preferences are not included in task backups."),
                             theme_style=theme.Text.LABEL, color=ft.Colors.ON_SURFACE_VARIANT),
