@@ -2,6 +2,7 @@
 from dataclasses import replace
 from datetime import date, datetime, timedelta
 from models import Task, TaskDraft
+from task_history import transition
 
 STATUSES = {"new": "New", "ongoing": "Ongoing", "done": "Done"}
 PERIODS = ("Yesterday", "Today", "Tomorrow")
@@ -32,11 +33,7 @@ def checklist_status(task: Task, today: date) -> Task:
         return task
     status = "done" if all(item.done for item in task.checklist) else (
         "ongoing" if task.status == "done" else task.status)
-    if status == task.status:
-        return task
-    return replace(task, status=status, status_changed=local_now(),
-        completed_on=today.isoformat() if status == "done" else None,
-        scheduled=today.isoformat())
+    return transition(task, status, today, reason="checklist")
 
 
 def parse_tags(raw: str) -> list[str]:

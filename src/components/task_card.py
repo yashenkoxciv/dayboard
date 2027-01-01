@@ -4,7 +4,8 @@ import theme
 from models import Task
 from tasks import STATUSES
 from state import StateContext
-from components.feedback import run_action
+from components.feedback import use_feedback
+from i18n import use_translation
 
 
 @ft.component
@@ -20,16 +21,19 @@ def Tag(label: str):
 
 @ft.component
 def StatusLabel(status: str):
+    t = use_translation()
     return ft.Row(tight=True, spacing=theme.Space.S, controls=[
         ft.Icon(ft.Icons.CHECK_CIRCLE if status == "done" else ft.Icons.SCHEDULE,
                 size=theme.ICON_SIZE, color=ft.Colors.PRIMARY if status != "new" else ft.Colors.OUTLINE),
-        ft.Text(STATUSES.get(status, status), theme_style=theme.Text.LABEL,
+        ft.Text(t(STATUSES.get(status, status)), theme_style=theme.Text.LABEL,
                 color=ft.Colors.ON_SURFACE_VARIANT),
     ])
 
 
 @ft.component
 def TaskCard(task: Task):
+    t = use_translation()
+    run_action, _ = use_feedback()
     state = ft.use_context(StateContext)
     page = ft.context.page
     busy, set_busy = ft.use_state(False)
@@ -57,12 +61,12 @@ def TaskCard(task: Task):
             (ft.Icons.SCHEDULE if task.status == "new" else ft.Icons.CHECK_CIRCLE,
              "Start task" if task.status == "new" else "Mark done", advance),
         ]:
-            buttons.append(ft.IconButton(icon, tooltip=tooltip, on_click=handler,
+            buttons.append(ft.IconButton(icon, tooltip=t(tooltip), on_click=handler,
                 disabled=busy, icon_size=theme.ICON_SIZE, padding=theme.Space.XS,
                 visual_density=ft.VisualDensity.COMPACT,
                 size_constraints=ft.BoxConstraints(min_width=theme.ACTION_SIZE, max_width=theme.ACTION_SIZE,
                     min_height=theme.ACTION_SIZE, max_height=theme.ACTION_SIZE)))
-    return ft.Container(on_click=open_task, tooltip="Open task",
+    return ft.Container(on_click=open_task, tooltip=t("Open task"),
         bgcolor=ft.Colors.SURFACE,
         border=ft.Border.only(bottom=ft.BorderSide(theme.BORDER_WIDTH, ft.Colors.OUTLINE_VARIANT)),
         padding=theme.Space.M,
@@ -73,10 +77,15 @@ def TaskCard(task: Task):
                             weight=ft.FontWeight.W_600, color=ft.Colors.ON_SURFACE),
                     *buttons,
                 ]),
+                *([ft.Row(spacing=theme.Space.S, controls=[
+                    ft.Icon(ft.Icons.FLAG, size=theme.ICON_SIZE, color=ft.Colors.PRIMARY),
+                    ft.Text(t("Goal: {title}", title=state.goal(task.goal_id).title), expand=True,
+                        theme_style=theme.Text.LABEL, color=ft.Colors.PRIMARY,
+                        max_lines=2, overflow=ft.TextOverflow.ELLIPSIS),
+                ])] if state.goal(task.goal_id) else []),
                 ft.Row(wrap=True, spacing=theme.Space.M, run_spacing=theme.Space.S,
                        controls=[StatusLabel(task.status),
-                           *([Tag(f"Goal: {state.goal(task.goal_id).title}")] if state.goal(task.goal_id) else []),
-                           *([Tag(f"Checklist {sum(item.done for item in task.checklist)}/{len(task.checklist)}")]
+                           *([Tag(t("Checklist {done}/{total}", done=sum(item.done for item in task.checklist), total=len(task.checklist)))]
                                if task.checklist else []),
                            *[Tag(tag, key=tag) for tag in task.tags]]),
             ]))

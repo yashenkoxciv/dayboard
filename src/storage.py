@@ -3,7 +3,7 @@ import json
 from dataclasses import asdict
 import flet as ft
 from fletbase import database
-from models import Task, Goal, AppSettings
+from models import Task, Goal, AppSettings, StatusEvent
 from settings import settings_from_data
 
 PREFERENCES_KEY = "dayboard.preferences"
@@ -62,12 +62,16 @@ class Storage:
             if title.strip():
                 task_ref = self.tasks.doc()
                 batch.set(task_ref, Task(id=task_ref.id, title=title.strip(),
-                    tags=["personal"], goal_id=goal.id, scheduled=scheduled, status_changed=now))
+                    tags=["personal"], goal_id=goal.id, scheduled=scheduled, status_changed=now,
+                    status_history=[StatusEvent("new", now, "created")], history_complete=True))
         await batch.commit()
         return goal
 
     async def create(self, **fields) -> Task:
         ref = self.tasks.doc()
+        fields["status_history"] = [StatusEvent(fields.get("status", "new"), fields["status_changed"],
+            "checklist" if fields.get("status") == "done" else "created")]
+        fields["history_complete"] = True
         task = Task(id=ref.id, **fields)
         await ref.set(task)
         return task

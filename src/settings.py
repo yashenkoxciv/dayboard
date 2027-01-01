@@ -10,6 +10,8 @@ LONG_MINUTES = (10, 15, 20, 25, 30)
 
 
 def validate_settings(settings: AppSettings):
+    if settings.language not in ("en", "ru", "kk"):
+        raise ValueError("Unsupported interface language.")
     if settings.theme_mode not in THEMES or settings.default_period not in PERIODS:
         raise ValueError("Unsupported appearance or default task day.")
     if type(settings.show_completed_today) is not bool:

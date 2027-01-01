@@ -6,23 +6,27 @@ from tasks import PERIODS, period_for, matches, date_label
 from components.screen import Screen, PrimaryAction, CompactContext
 from components.period_panel import PeriodPanel
 from components.states import LoadingState, ErrorState
-from components.feedback import run_action
+from components.feedback import use_feedback
+from i18n import use_translation
 
 
 @ft.component
 def BoardHeader():
+    t = use_translation()
     state = ft.use_context(StateContext)
     today_tasks = [t for t in state.tasks if period_for(t, state.today) == "Today"]
     done = sum(t.status == "done" for t in today_tasks)
     return ft.Column(tight=True, spacing=theme.Space.XS, controls=[
-        ft.Text(f"Tasks — {date_label(state.today)}", theme_style=theme.Text.TITLE),
-        ft.Text(f"{len(today_tasks) - done} open today · {done} completed today",
+        ft.Text(t("Tasks — {date}", date=t.date(state.today, weekday=True)), theme_style=theme.Text.TITLE),
+        ft.Text(t("{open} open today · {done} completed today", open=len(today_tasks) - done, done=done),
                 theme_style=theme.Text.LABEL, color=ft.Colors.ON_SURFACE_VARIANT),
     ])
 
 
 @ft.component
 def HomeScreen():
+    t = use_translation()
+    run_action, _ = use_feedback()
     state = ft.use_context(StateContext)
     compact = ft.use_context(CompactContext)
     page = ft.context.page
@@ -34,7 +38,7 @@ def HomeScreen():
     panels = [PeriodPanel(p, [t for t in state.tasks if period_for(t, state.today) == p and matches(t, query)
                              and (p != "Today" or state.settings.show_completed_today or t.status != "done")],
                           state.today, bool(query.strip()), key=p) for p in PERIODS]
-    search = ft.TextField(key="board-search", hint_text="Filter tasks or tags…",
+    search = ft.TextField(key="board-search", hint_text=t("Filter tasks or tags…"),
         prefix_icon=ft.Icons.SEARCH, value=query, dense=True, text_size=theme.FONT_BODY,
         on_change=lambda e: set_query(e.control.value),
         width=None if compact else theme.SEARCH_WIDTH)
@@ -46,11 +50,11 @@ def HomeScreen():
         warnings = []
         if state.rollover_error:
             warnings.append(ft.Row(controls=[
-                ft.Text(state.rollover_error, expand=True, color=ft.Colors.ERROR),
-                ft.TextButton("Retry", on_click=retry_day),
+                ft.Text(t(state.rollover_error), expand=True, color=ft.Colors.ERROR),
+                ft.TextButton(t("Retry"), on_click=retry_day),
             ]))
         board = ft.Tabs(length=3, selected_index=1, expand=True, content=ft.Column(expand=True, spacing=0, controls=[
-            ft.TabBar(tabs=[ft.Tab(label=p) for p in PERIODS]),
+            ft.TabBar(tabs=[ft.Tab(label=t(p)) for p in PERIODS]),
             ft.TabBarView(expand=True, controls=panels),
         ])) if compact else ft.Row(expand=True, spacing=theme.Space.M,
                                   vertical_alignment=ft.CrossAxisAlignment.STRETCH, controls=panels)

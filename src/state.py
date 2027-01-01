@@ -9,6 +9,7 @@ from models import Task, TaskDraft, Goal, AppSettings
 from goals import validate_goal
 from settings import validate_settings
 from timer_state import PomodoroState
+from task_history import transition
 from tasks import local_now, parse_tags, roll_forward, validate, checklist_status, STATUSES
 
 log = logging.getLogger(f"app.{__name__}")
@@ -147,9 +148,7 @@ class AppState:
                 checklist = [replace(item, done=True) for item in checklist]
             elif checklist and all(item.done for item in checklist):
                 checklist[0] = replace(checklist[0], done=False)
-            task = replace(task, checklist=checklist, status=status, status_changed=local_now(),
-                           completed_on=self.today.isoformat() if status == "done" else None,
-                           scheduled=self.today.isoformat())
+            task = transition(replace(task, checklist=checklist), status, self.today)
             await self._storage.save(task)
             self.tasks = [task if t.id == task_id else t for t in self.tasks]
 
@@ -202,10 +201,10 @@ class AppState:
         async with self._lock:
             await self._rollover()
             data = encode_backup(await self._storage.export_archive())
-        return await self._backups.save(data)
+        return await self._backups.save(data, self.settings.language)
 
     async def import_backup(self):
-        data = await self._backups.pick()
+        data = await self._backups.pick(self.settings.language)
         if data is None:
             return None
         archive = decode_backup(data)

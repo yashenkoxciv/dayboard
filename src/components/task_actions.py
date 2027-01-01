@@ -3,11 +3,14 @@ import flet as ft
 import theme
 from state import StateContext
 from models import Task
-from components.feedback import run_action, show_message
+from components.feedback import use_feedback
+from i18n import use_translation
 
 
 @ft.component
 def TaskActions(task: Task):
+    t = use_translation()
+    run_action, show_message = use_feedback()
     state = ft.use_context(StateContext)
     busy, set_busy = ft.use_state(False)
     tomorrow = task.scheduled > state.today.isoformat()
@@ -28,10 +31,10 @@ def TaskActions(task: Task):
             show_message("Moved to Today." if tomorrow else "Moved to Tomorrow.")
 
     return ft.Row(wrap=True, spacing=theme.Space.M, controls=[
-        ft.FilledButton({"new": "Start task", "ongoing": "Mark done", "done": "Reopen task"}[task.status],
+        ft.FilledButton(t({"new": "Start task", "ongoing": "Mark done", "done": "Reopen task"}[task.status]),
                         key="change-status", icon=ft.Icons.CHECK_CIRCLE if task.status == "ongoing" else ft.Icons.SCHEDULE,
                         on_click=change, disabled=busy),
-        *([ft.OutlinedButton("Move to today" if tomorrow else "Move to tomorrow", key="move-task",
+        *([ft.OutlinedButton(t("Move to today" if tomorrow else "Move to tomorrow"), key="move-task",
                              icon=ft.Icons.CALENDAR_TODAY if tomorrow else ft.Icons.ARROW_FORWARD,
                              on_click=move, disabled=busy)] if task.status != "done" else []),
     ])

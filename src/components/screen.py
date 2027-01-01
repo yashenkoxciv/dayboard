@@ -3,6 +3,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import flet as ft
 import theme
+from i18n import use_translation
 from components.pomodoro import PomodoroLauncher
 from components.desktop_chrome import DesktopTabs, WorkspaceStatus
 
@@ -21,6 +22,7 @@ TABS = [
     Tab("/", "Tasks", ft.Icons.DASHBOARD, ft.Icons.DASHBOARD),
     Tab("/goals", "Goals", ft.Icons.FLAG, ft.Icons.FLAG),
     Tab("/archive", "Archive", ft.Icons.ARCHIVE, ft.Icons.ARCHIVE),
+    Tab("/summary", "Summary", ft.Icons.INSIGHTS, ft.Icons.INSIGHTS),
     Tab("/backup", "Backup", ft.Icons.SAVE_AS, ft.Icons.SAVE_AS),
     Tab("/settings", "Settings", ft.Icons.SETTINGS, ft.Icons.SETTINGS),
 ]
@@ -37,6 +39,7 @@ class PrimaryAction:
 def Screen(title: str, body: ft.Control, *, tab: str | None = None,
            actions: list[ft.Control] | None = None,
            primary: PrimaryAction | None = None, modal: bool = False):
+    t = use_translation()
     compact = ft.use_context(CompactContext)
     page = ft.context.page
     view_path = ft.use_view_path()
@@ -62,7 +65,7 @@ def Screen(title: str, body: ft.Control, *, tab: str | None = None,
     content = ft.Column(expand=True, spacing=0, controls=controls)
     bar_actions = [PomodoroLauncher(), *(actions or [])]
     if primary and not compact:
-        bar_actions.append(ft.FilledButton(primary.label, icon=primary.icon, on_click=primary.on_click))
+        bar_actions.append(ft.FilledButton(t(primary.label), icon=primary.icon, on_click=primary.on_click))
     bar_actions.append(ft.Container(width=theme.Space.M))
     return ft.View(
         route="/" if tab_index is not None else view_path,
@@ -71,18 +74,18 @@ def Screen(title: str, body: ft.Control, *, tab: str | None = None,
         fullscreen_dialog=modal, padding=0, spacing=0,
         bgcolor=ft.Colors.SURFACE_CONTAINER,
         appbar=ft.AppBar(
-            title=ft.Text(title, size=theme.FONT_BODY, weight=ft.FontWeight.W_600),
+            title=ft.Text(t(title), size=theme.FONT_BODY, weight=ft.FontWeight.W_600),
             toolbar_height=theme.TOOLBAR_HEIGHT,
             bgcolor=ft.Colors.SURFACE_CONTAINER, color=ft.Colors.ON_SURFACE,
             elevation=0, actions=bar_actions,
         ),
         navigation_bar=ft.NavigationBar(
             selected_index=tab_index,
-            destinations=[ft.NavigationBarDestination(icon=t.icon, selected_icon=t.selected_icon, label=t.label) for t in TABS],
+            destinations=[ft.NavigationBarDestination(icon=item.icon, selected_icon=item.selected_icon, label=t(item.label)) for item in TABS],
             on_change=go_to_tab,
         ) if show_tabs and compact else None,
         floating_action_button=ft.FloatingActionButton(
-            icon=primary.icon, tooltip=primary.label, on_click=primary.on_click,
+            icon=primary.icon, tooltip=t(primary.label), on_click=primary.on_click,
         ) if primary and compact else None,
         controls=[content],
     )

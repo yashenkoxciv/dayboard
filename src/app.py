@@ -9,10 +9,12 @@ from services.backups import Backups
 from state import AppState, StateContext
 from storage import Storage
 from timer_state import TimerContext
+from i18n import Translator, TranslationContext, use_translation
 from views.home import HomeScreen
 from views.task_detail import TaskDetailScreen
 from views.task_form import TaskFormScreen
 from views.archive import ArchiveScreen
+from views.summary import SummaryScreen
 from views.backup import BackupScreen
 from views.settings import SettingsScreen
 from views.goals import GoalsScreen
@@ -34,6 +36,7 @@ ROUTES = [
         ]),
     ]),
     ft.Route(path="archive", component=ArchiveScreen),
+    ft.Route(path="summary", component=SummaryScreen),
     ft.Route(path="backup", component=BackupScreen),
     ft.Route(path="settings", component=SettingsScreen),
 ]
@@ -68,11 +71,18 @@ def App():
     ft.use_effect(state.load, [])
     ft.use_effect(watch_days, [])
     return StateContext(state, lambda: TimerContext(state.timer,
-        lambda: CompactContext(compact, ApplicationViews)))
+        lambda: CompactContext(compact, LocalizedViews)))
+
+
+@ft.component
+def LocalizedViews():
+    state = ft.use_context(StateContext)
+    return TranslationContext(Translator(state.settings.language), ApplicationViews)
 
 
 @ft.component
 def ApplicationViews():
+    t = use_translation()
     # The timer has its own context: nested observables don't notify AppState.
     timer = ft.use_context(TimerContext)
     state = ft.use_context(StateContext)
@@ -82,15 +92,21 @@ def ApplicationViews():
         page.theme_mode = {"light": ft.ThemeMode.LIGHT, "dark": ft.ThemeMode.DARK,
                            "system": ft.ThemeMode.SYSTEM}[state.settings.theme_mode]
 
+    def apply_language():
+        page.locale_configuration = ft.LocaleConfiguration(
+            supported_locales=[ft.Locale(language_code=code) for code in ("en", "ru", "kk")],
+            current_locale=ft.Locale(language_code=t.language))
+
     ft.use_effect(apply_theme, [state.settings.theme_mode])
+    ft.use_effect(apply_language, [t.language])
     logging.getLogger("app.dialog").debug("Render timer dialog: %s", timer.is_open)
     ft.use_dialog(ft.AlertDialog(
-        title=ft.Text("Pomodoro timer", theme_style=theme.Text.TITLE),
+        title=ft.Text(t("Pomodoro timer"), theme_style=theme.Text.TITLE),
         shape=ft.RoundedRectangleBorder(radius=theme.Radius.L),
         bgcolor=ft.Colors.SURFACE,
         content=PomodoroPanel(),
         scrollable=True,
-        actions=[ft.TextButton("Close", key="pomodoro-close", on_click=timer.close)],
+        actions=[ft.TextButton(t("Close"), key="pomodoro-close", on_click=timer.close)],
         on_dismiss=timer.close,
     ) if timer.is_open else None)
     return ft.Router(ROUTES, manage_views=True)

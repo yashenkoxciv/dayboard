@@ -1,23 +1,29 @@
-"""One place for action error handling and transient feedback."""
+"""Localized action error handling captured from the screen's language context."""
 import logging
 import flet as ft
 from backup import InvalidBackup
+from i18n import use_translation
 
 log = logging.getLogger(f"app.{__name__}")
 
 
-def show_message(message: str):
-    ft.context.page.show_dialog(ft.SnackBar(ft.Text(message)))
+def use_feedback():
+    t = use_translation()
+    page = ft.context.page
 
+    def show_message(message):
+        page.show_dialog(ft.SnackBar(ft.Text(t(message))))
 
-async def run_action(action, error="That didn't work. Please try again."):
-    try:
-        return True, await action
-    except Exception as exc:
-        log.exception("action failed")
-        if isinstance(exc, InvalidBackup) or getattr(exc, "code", "") == "FB_ARCHIVE_INVALID":
-            error = "That isn't a valid Dayboard backup. Nothing was imported."
-        elif getattr(exc, "code", "") == "FB_STORAGE_EXHAUSTED":
-            error = "Local storage is full. Export a backup to protect your tasks."
-        show_message(error)
-        return False, None
+    async def run_action(action, error="That didn't work. Please try again."):
+        try:
+            return True, await action
+        except Exception as exc:
+            log.exception("action failed")
+            if isinstance(exc, InvalidBackup) or getattr(exc, "code", "") == "FB_ARCHIVE_INVALID":
+                error = "That isn't a valid Dayboard backup. Nothing was imported."
+            elif getattr(exc, "code", "") == "FB_STORAGE_EXHAUSTED":
+                error = "Local storage is full. Export a backup to protect your tasks."
+            show_message(error)
+            return False, None
+
+    return run_action, show_message

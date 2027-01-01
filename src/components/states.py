@@ -6,6 +6,7 @@ A screen that shows data renders one of these instead of a blank area.
 from collections.abc import Callable
 
 import theme
+from i18n import use_translation
 
 import flet as ft
 
@@ -14,14 +15,15 @@ import flet as ft
 def EmptyState(
     icon: ft.IconData, title: str, message: str, action: ft.Control | None = None
 ):
+    t = use_translation()
     return _Centered(
         [
             ft.Icon(icon, size=56, color=ft.Colors.OUTLINE),
             ft.Text(
-                title, theme_style=theme.Text.TITLE, text_align=ft.TextAlign.CENTER
+                t(title), theme_style=theme.Text.TITLE, text_align=ft.TextAlign.CENTER
             ),
             ft.Text(
-                message,
+                t(message),
                 theme_style=theme.Text.BODY,
                 color=ft.Colors.ON_SURFACE_VARIANT,
                 text_align=ft.TextAlign.CENTER,
@@ -33,23 +35,25 @@ def EmptyState(
 
 @ft.component
 def LoadingState(message: str = "Loading…"):
+    t = use_translation()
     return _Centered(
-        [ft.ProgressRing(), ft.Text(message, color=ft.Colors.ON_SURFACE_VARIANT)]
+        [ft.ProgressRing(), ft.Text(t(message), color=ft.Colors.ON_SURFACE_VARIANT)]
     )
 
 
 @ft.component
 def ErrorState(message: str, on_retry: Callable | None = None):
+    t = use_translation()
     return _Centered(
         [
             ft.Icon(ft.Icons.ERROR_OUTLINE, size=56, color=ft.Colors.ERROR),
-            ft.Text("Something went wrong", theme_style=theme.Text.TITLE),
+            ft.Text(t("Something went wrong"), theme_style=theme.Text.TITLE),
             ft.Text(
-                message,
+                t(message),
                 color=ft.Colors.ON_SURFACE_VARIANT,
                 text_align=ft.TextAlign.CENTER,
             ),
-            *([ft.OutlinedButton("Try again", on_click=on_retry)] if on_retry else []),
+            *([ft.OutlinedButton(t("Try again"), on_click=on_retry)] if on_retry else []),
         ]
     )
 
