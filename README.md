@@ -14,6 +14,8 @@ The goal is to keep daily planning focused without losing unfinished work or the
 
 - **Three-day board:** side-by-side day panels on wide windows and period tabs on narrow windows.
 - **Task workflow:** New → Ongoing → Done, with the option to reopen completed tasks.
+- **Optional goals:** lightweight epics with a title, optional description, linked tasks, and live progress. Create a goal with new tasks, link existing tasks, or keep using tasks without goals.
+- **Optional checklists:** add, edit, remove, and check off task items. Completing every item automatically completes the task; unchecking an item reopens it.
 - **Task details:** title, description, notes, one or more tags, creation date, last status-change date, planned date, and completion date when applicable.
 - **Quick actions:** start a task, mark it done, defer it to tomorrow, or bring it back to today.
 - **Automatic daily rollover:** unfinished work moves forward instead of being left behind.
@@ -34,11 +36,11 @@ The goal is to keep daily planning focused without losing unfinished work or the
 | Tomorrow | Unfinished tasks deferred or created for tomorrow. |
 | Archive | Completed tasks older than yesterday. |
 
-New tasks can be planned for Today or Tomorrow and begin with the **New** status. Each task requires a title and at least one tag; tags are entered as a comma-separated list.
+New tasks can be planned for Today or Tomorrow and begin with the **New** status, unless a nonempty checklist is already fully checked when saved. Each task requires a title and at least one tag; tags are entered as a comma-separated list.
 
 Day boundaries follow the device's local calendar. The app checks for a new day while open and applies rollover when loading tasks. Moving an unfinished task to another day does not change its status-change timestamp. Completing a task records today's completion date. Reopening it returns it to Today with the Ongoing status.
 
-Editing a completed task's details preserves its completion date and status.
+Editing a completed task's ordinary details preserves its completion date and status. Checklist changes can complete or reopen it.
 
 ## Typical workflow
 
@@ -49,13 +51,31 @@ Editing a completed task's details preserves its completion date and status.
 5. Mark it Done when finished, or use **Move to tomorrow** when today is full.
 6. Browse the Archive to revisit older completed work.
 
+## Goals and checklists
+
+**Goals** are optional, lightweight epics. Open **Goals → New goal**, enter a title and optional description, and optionally enter initial task titles, one per line. These tasks are created in Today with the personal tag in the same save as the goal.
+
+- Open a goal to see its linked tasks and progress, edit its details, or create another task directly in that goal.
+- Use **Link an existing task** on the goal, or the optional **Goal** selector in **Edit task**. Each task belongs to at most one goal. Selecting another goal moves the link; **No goal** removes it.
+- **Unlink** keeps the task and its checklist; it only removes the goal association.
+- A goal is **Achieved** when it has at least one linked task and all its tasks are Done. Goals without tasks stay Open. Reopening, adding, moving, or unlinking tasks recalculates progress immediately.
+- Tasks need neither a goal nor a checklist. Existing tasks are unchanged.
+
+**Checklists** can be created and edited in the task form. In task details, add items, remove items, or check them off; changes save automatically.
+
+- Completing every item in a nonempty checklist marks the task Done and records today's completion date.
+- Unchecking an item or adding an unfinished item to a completed task reopens it as Ongoing in Today.
+- **Mark done** also checks every checklist item. **Reopen task** unchecks the first item so the task can remain open, while preserving the rest of its progress.
+- Removing the final item leaves an ordinary task with its current status. An empty checklist never automatically completes a task.
+- Goal links and checklist items are stored locally and included in workspace backups. Older tasks and older backups load with no goal and an empty checklist.
+
 ## Backups and transfer
 
 Open **Backup** from the navigation to export or import a workspace.
 
 ### Export
 
-**Export JSON backup** creates a `dayboard-YYYY-MM-DD.json` file containing a complete encoded database archive. It includes task records, IDs, notes, tags, and original database timestamps.
+**Export JSON backup** creates a `dayboard-YYYY-MM-DD.json` file containing a complete encoded database archive. It includes task and goal records, checklist items, goal links, IDs, notes, tags, and original database timestamps.
 
 The JSON file is a backup container, not a plain task list intended for manual editing.
 
@@ -99,14 +119,15 @@ src/
   app.py                  Contexts, lifecycle, and routes
   theme.py                Shared design tokens
   models.py               Immutable task records and form drafts
-  tasks.py                Scheduling rules, validation, and formatting
+  tasks.py                Scheduling and checklist rules, validation, and formatting
+  goals.py                Goal validation and derived progress
   state.py                Observable state and persistence actions
   timer_state.py          Session-only Pomodoro countdown and cycle logic
   storage.py              Typed local database access
   backup.py               Versioned JSON backup encoding and validation
   services/backups.py     Save/open file dialogs
   components/             Screen shell, task cards, panels, and feedback
-  views/                  Board, task details, forms, archive, and backups
+  views/                  Board, task and goal details/forms, archive, backups, settings
   assets/icon.svg         Application icon
 ```
 
@@ -118,6 +139,11 @@ src/
 | `/tasks/new` | Create task |
 | `/tasks/:id` | Task details |
 | `/tasks/:id/edit` | Edit task |
+| `/goals` | Optional goals and progress |
+| `/goals/new` | Create goal and optional initial tasks |
+| `/goals/:goal_id` | Goal details and task linking |
+| `/goals/:goal_id/edit` | Edit goal |
+| `/goals/:goal_id/tasks/new` | Create task linked to goal |
 | `/archive` | Older completed tasks |
 | `/backup` | Backup and transfer |
 

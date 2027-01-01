@@ -5,10 +5,11 @@ from dataclasses import replace
 from datetime import date, timedelta
 import flet as ft
 from backup import encode_backup, decode_backup
-from models import Task, TaskDraft, AppSettings
+from models import Task, TaskDraft, Goal, AppSettings
+from goals import validate_goal
 from settings import validate_settings
 from timer_state import PomodoroState
-from tasks import local_now, parse_tags, roll_forward, validate, STATUSES
+from tasks import local_now, parse_tags, roll_forward, validate, checklist_status, STATUSES
 
 log = logging.getLogger(f"app.{__name__}")
 
@@ -25,6 +26,7 @@ class AppState:
         self._settings_lock = asyncio.Lock()
         self.status = "loading"
         self.tasks: list[Task] = []
+        self.goals: list[Goal] = []
         self.created = {}
         self.today = date.today()
         self.durable = True
@@ -33,10 +35,15 @@ class AppState:
     def task(self, task_id):
         return next((t for t in self.tasks if t.id == task_id), None)
 
+    def goal(self, goal_id):
+        return next((g for g in self.goals if g.id == goal_id), None)
+
     async def _refresh(self):
         tasks, created = await self._storage.load_tasks()
+        goals = await self._storage.load_goals()
         self.tasks = tasks
         self.created = created
+        self.goals = goals
 
     async def load_preferences(self):
         self.settings_status = "loading"
@@ -107,15 +114,21 @@ class AppState:
             if task_id and not existing:
                 raise ValueError("This task no longer exists.")
             scheduled = (self.today + timedelta(days=draft.period == "tomorrow")).isoformat()
+            if draft.goal_id and not self.goal(draft.goal_id):
+                raise ValueError("This goal no longer exists. Choose another goal or No goal.")
             fields = dict(title=draft.title.strip(), description=draft.description,
-                          notes=draft.notes, tags=parse_tags(draft.tags))
+                          notes=draft.notes, tags=parse_tags(draft.tags),
+                          goal_id=draft.goal_id, checklist=list(draft.checklist))
             if existing:
                 if existing.status != "done":
                     fields["scheduled"] = scheduled
-                task = replace(existing, **fields)
+                task = checklist_status(replace(existing, **fields), self.today)
                 await self._storage.save(task)
             else:
-                task = await self._storage.create(**fields, scheduled=scheduled, status_changed=local_now())
+                complete = bool(draft.checklist) and all(item.done for item in draft.checklist)
+                task = await self._storage.create(**fields, scheduled=self.today.isoformat() if complete else scheduled,
+                    status="done" if complete else "new", completed_on=self.today.isoformat() if complete else None,
+                    status_changed=local_now())
             await self._refresh()
             return task
 
@@ -129,7 +142,12 @@ class AppState:
                 raise ValueError("Task not found.")
             if task.status == status:
                 return
-            task = replace(task, status=status, status_changed=local_now(),
+            checklist = list(task.checklist)
+            if status == "done":
+                checklist = [replace(item, done=True) for item in checklist]
+            elif checklist and all(item.done for item in checklist):
+                checklist[0] = replace(checklist[0], done=False)
+            task = replace(task, checklist=checklist, status=status, status_changed=local_now(),
                            completed_on=self.today.isoformat() if status == "done" else None,
                            scheduled=self.today.isoformat())
             await self._storage.save(task)
@@ -144,6 +162,41 @@ class AppState:
             task = replace(task, scheduled=(self.today + timedelta(days=tomorrow)).isoformat())
             await self._storage.save(task)
             self.tasks = [task if t.id == task_id else t for t in self.tasks]
+
+    async def save_goal(self, draft, goal_id=None):
+        errors = validate_goal(draft)
+        if errors:
+            raise ValueError(next(iter(errors.values())))
+        async with self._lock:
+            await self._rollover()
+            if goal_id and not self.goal(goal_id):
+                raise ValueError("This goal no longer exists.")
+            goal = await self._storage.save_goal(draft, goal_id, self.today.isoformat(), local_now())
+            await self._refresh()
+            return goal
+
+    async def link_goal(self, task_id, goal_id):
+        async with self._lock:
+            if goal_id and not self.goal(goal_id):
+                raise ValueError("Goal not found.")
+            task = self.task(task_id)
+            if not task:
+                raise ValueError("Task not found.")
+            updated = replace(task, goal_id=goal_id)
+            await self._storage.save(updated)
+            self.tasks = [updated if t.id == task_id else t for t in self.tasks]
+
+    async def save_checklist(self, task_id, checklist):
+        if any(not item.title.strip() for item in checklist):
+            raise ValueError("Checklist items need a title.")
+        async with self._lock:
+            await self._rollover()
+            task = self.task(task_id)
+            if not task:
+                raise ValueError("Task not found.")
+            updated = checklist_status(replace(task, checklist=checklist), self.today)
+            await self._storage.save(updated)
+            self.tasks = [updated if t.id == task_id else t for t in self.tasks]
 
     async def export_backup(self):
         async with self._lock:

@@ -74,5 +74,9 @@ def TaskCard(task: Task):
                     *buttons,
                 ]),
                 ft.Row(wrap=True, spacing=theme.Space.M, run_spacing=theme.Space.S,
-                       controls=[StatusLabel(task.status), *[Tag(tag, key=tag) for tag in task.tags]]),
+                       controls=[StatusLabel(task.status),
+                           *([Tag(f"Goal: {state.goal(task.goal_id).title}")] if state.goal(task.goal_id) else []),
+                           *([Tag(f"Checklist {sum(item.done for item in task.checklist)}/{len(task.checklist)}")]
+                               if task.checklist else []),
+                           *[Tag(tag, key=tag) for tag in task.tags]]),
             ]))

@@ -7,6 +7,7 @@ from components.screen import Screen, PrimaryAction
 from components.states import LoadingState, ErrorState, EmptyState
 from components.task_card import StatusLabel, Tag
 from components.task_actions import TaskActions
+from components.checklist import TaskChecklist
 
 
 @ft.component
@@ -45,7 +46,11 @@ def TaskDetailScreen():
                     ft.Text(task.title, theme_style=theme.Text.HEADLINE, weight=ft.FontWeight.W_600, selectable=True),
                     ft.Row(wrap=True, spacing=theme.Space.S, run_spacing=theme.Space.S,
                            controls=[Tag(tag, key=tag) for tag in task.tags]),
+                    *([ft.TextButton(f"Goal · {state.goal(task.goal_id).title}",
+                        style=ft.ButtonStyle(alignment=ft.Alignment.CENTER_LEFT),
+                        on_click=lambda: page.navigate(f"/goals/{task.goal_id}"))] if state.goal(task.goal_id) else []),
                     TaskActions(task),
+                    TaskChecklist(task, key=task.id),
                     InformationSection("Description", task.description),
                     InformationSection("Notes", task.notes),
                     ft.Column(tight=True, spacing=theme.Space.S, controls=[

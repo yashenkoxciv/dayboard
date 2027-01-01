@@ -21,7 +21,22 @@ def validate(draft: TaskDraft) -> dict[str, str]:
         errors["tags"] = "Add at least one tag, separated by commas."
     if draft.period not in ("today", "tomorrow"):
         errors["period"] = "Choose Today or Tomorrow."
+    if any(not item.title.strip() for item in draft.checklist):
+        errors["checklist"] = "Give each checklist item a title, or remove it."
     return errors
+
+
+def checklist_status(task: Task, today: date) -> Task:
+    """Nonempty checklists complete tasks; incomplete ones reopen done tasks."""
+    if not task.checklist:
+        return task
+    status = "done" if all(item.done for item in task.checklist) else (
+        "ongoing" if task.status == "done" else task.status)
+    if status == task.status:
+        return task
+    return replace(task, status=status, status_changed=local_now(),
+        completed_on=today.isoformat() if status == "done" else None,
+        scheduled=today.isoformat())
 
 
 def parse_tags(raw: str) -> list[str]:
@@ -32,7 +47,8 @@ def draft_for(task: Task | None, today: date) -> TaskDraft:
     if not task:
         return TaskDraft()
     return TaskDraft(task.title, task.description, task.notes, ", ".join(task.tags),
-                     "tomorrow" if task.scheduled > today.isoformat() else "today")
+                     "tomorrow" if task.scheduled > today.isoformat() else "today",
+                     task.goal_id, list(task.checklist))
 
 
 def period_for(task: Task, today: date) -> str:

@@ -3,7 +3,7 @@ import json
 from dataclasses import asdict
 import flet as ft
 from fletbase import database
-from models import Task, AppSettings
+from models import Task, Goal, AppSettings
 from settings import settings_from_data
 
 PREFERENCES_KEY = "dayboard.preferences"
@@ -15,6 +15,7 @@ class Storage:
         self.prefs = ft.SharedPreferences()
         self.db = database.local("dayboard")
         self.tasks = self.db.collection("tasks", model=Task)
+        self.goals = self.db.collection("goals", model=Goal)
 
     async def load_settings(self) -> AppSettings:
         raw = await self.prefs.get(PREFERENCES_KEY)
@@ -42,6 +43,28 @@ class Storage:
             page = await query.start_after(page[-1]).get()
             snapshots.extend(page)
         return [s.value for s in snapshots], {s.id: s.created_at for s in snapshots}
+
+    async def load_goals(self):
+        query = self.goals.order_by("@created_at", database.Direction.DESC).limit(1000)
+        page = await query.get()
+        snapshots = list(page)
+        while len(page) == 1000:
+            page = await query.start_after(page[-1]).get()
+            snapshots.extend(page)
+        return [s.value for s in snapshots]
+
+    async def save_goal(self, draft, goal_id, scheduled, now):
+        ref = self.goals.doc(goal_id) if goal_id else self.goals.doc()
+        goal = Goal(id=ref.id, title=draft.title.strip(), description=draft.description)
+        batch = self.db.batch()
+        batch.set(ref, goal)
+        for title in draft.tasks.splitlines():
+            if title.strip():
+                task_ref = self.tasks.doc()
+                batch.set(task_ref, Task(id=task_ref.id, title=title.strip(),
+                    tags=["personal"], goal_id=goal.id, scheduled=scheduled, status_changed=now))
+        await batch.commit()
+        return goal
 
     async def create(self, **fields) -> Task:
         ref = self.tasks.doc()

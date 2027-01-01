@@ -39,7 +39,7 @@ def BackupScreen():
         set_result("")
         ok, count = await run_action(state.import_backup(), "Couldn't import this backup. Your existing tasks have been kept.")
         if ok and count is not None:
-            set_result(f"Imported {count} task{'s' if count != 1 else ''}. Existing task IDs were skipped; unfinished tasks were rolled into Today as needed.")
+            set_result(f"Imported {count} record{'s' if count != 1 else ''} (tasks and goals). Existing IDs were skipped; unfinished tasks were rolled into Today as needed.")
         set_busy(False)
 
     if state.status == "loading":
@@ -52,11 +52,11 @@ def BackupScreen():
                 horizontal_alignment=ft.CrossAxisAlignment.STRETCH, controls=[
                     ft.Container(height=theme.Space.S),
                     ft.Text("Backup & transfer", theme_style=theme.Text.HEADLINE),
-                    ft.Text(f"{len(state.tasks)} tasks stored locally on this device. No account, no cloud sync.",
+                    ft.Text(f"{len(state.tasks)} tasks and {len(state.goals)} goals stored locally on this device. No account, no cloud sync.",
                             color=ft.Colors.ON_SURFACE_VARIANT),
-                    BackupCard("Export workspace", "Export every task, description, note, tag, and original timestamp in one versioned JSON backup. The file contains a complete encoded database archive.",
+                    BackupCard("Export workspace", "Export every goal, task, checklist, description, note, tag, link, and original timestamp in one versioned JSON backup. The file contains a complete encoded database archive.",
                                "Export JSON backup", ft.Icons.SAVE_AS, export, busy),
-                    BackupCard("Import workspace", "Open a Dayboard JSON backup to add tasks to this device. Existing tasks with the same ID stay unchanged, even if the backup is newer. Use a fresh workspace for an exact transfer.",
+                    BackupCard("Import workspace", "Open a Dayboard JSON backup to add tasks and goals to this device. Existing records with the same ID stay unchanged, even if the backup is newer. Use a fresh workspace for an exact transfer.",
                                "Import JSON backup", ft.Icons.FILE_UPLOAD, restore, busy),
                     *([ft.ProgressBar()] if busy else []),
                     *([ft.Text(result, key="backup-result", color=ft.Colors.PRIMARY, selectable=True)] if result else []),

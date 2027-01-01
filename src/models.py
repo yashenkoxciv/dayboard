@@ -3,6 +3,26 @@ from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
+class ChecklistItem:
+    title: str
+    done: bool = False
+
+
+@dataclass(frozen=True)
+class Goal:
+    id: str
+    title: str
+    description: str = ""
+
+
+@dataclass(frozen=True)
+class GoalDraft:
+    title: str = ""
+    description: str = ""
+    tasks: str = ""
+
+
+@dataclass(frozen=True)
 class Task:
     id: str
     title: str
@@ -13,6 +33,8 @@ class Task:
     scheduled: str = ""
     status_changed: str = ""
     completed_on: str | None = None
+    goal_id: str | None = None
+    checklist: list[ChecklistItem] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -22,6 +44,8 @@ class TaskDraft:
     notes: str = ""
     tags: str = "personal"
     period: str = "today"
+    goal_id: str | None = None
+    checklist: list[ChecklistItem] = field(default_factory=list)
 
 
 @dataclass(frozen=True)

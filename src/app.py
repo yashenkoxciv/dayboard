@@ -15,12 +15,22 @@ from views.task_form import TaskFormScreen
 from views.archive import ArchiveScreen
 from views.backup import BackupScreen
 from views.settings import SettingsScreen
+from views.goals import GoalsScreen
+from views.goal_detail import GoalDetailScreen
+from views.goal_form import GoalFormScreen
 
 ROUTES = [
     ft.Route(component=HomeScreen, children=[
         ft.Route(path="tasks/new", component=TaskFormScreen, modal=True),
         ft.Route(path="tasks/:id", component=TaskDetailScreen, children=[
             ft.Route(path="edit", component=TaskFormScreen, modal=True),
+        ]),
+    ]),
+    ft.Route(path="goals", component=GoalsScreen, children=[
+        ft.Route(path="new", component=GoalFormScreen, modal=True),
+        ft.Route(path=":goal_id", component=GoalDetailScreen, children=[
+            ft.Route(path="edit", component=GoalFormScreen, modal=True),
+            ft.Route(path="tasks/new", component=TaskFormScreen, modal=True),
         ]),
     ]),
     ft.Route(path="archive", component=ArchiveScreen),
