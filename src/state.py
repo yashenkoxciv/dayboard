@@ -5,6 +5,8 @@ from dataclasses import replace
 from datetime import date, timedelta
 import flet as ft
 from backup import encode_backup, decode_backup
+from agent_import import parse_bundle, receipt_json
+from agent_storage import AgentImports
 from models import Task, TaskDraft, Goal, AppSettings
 from goals import validate_goal
 from settings import validate_settings
@@ -27,6 +29,10 @@ class AppState:
         self._settings_lock = asyncio.Lock()
         self.status = "loading"
         self.tasks: list[Task] = []
+        self.task_index = {}
+        self.goal_task_index = {}
+        self.open_tasks: list[Task] = []
+        self.board_tasks: list[Task] = []
         self.goals: list[Goal] = []
         self.created = {}
         self.today = date.today()
@@ -34,15 +40,35 @@ class AppState:
         self.rollover_error = ""
 
     def task(self, task_id):
-        return next((t for t in self.tasks if t.id == task_id), None)
+        return self.task_index.get(task_id)
 
     def goal(self, goal_id):
         return next((g for g in self.goals if g.id == goal_id), None)
 
+    def tasks_for_goal(self, goal_id):
+        return self.goal_task_index.get(goal_id, [])
+
+    def _set_tasks(self, tasks):
+        index, groups, opened, board = {}, {}, [], []
+        yesterday = (self.today - timedelta(days=1)).isoformat()
+        for task in tasks:
+            index[task.id] = task
+            groups.setdefault(task.goal_id, []).append(task)
+            if task.status != "done":
+                opened.append(task)
+            if task.status != "done" or (task.completed_on and task.completed_on >= yesterday):
+                board.append(task)
+        self.task_index, self.goal_task_index = index, groups
+        self.open_tasks, self.board_tasks = opened, board
+        self.tasks = tasks
+
+    def _replace_task(self, task):
+        self._set_tasks([task if item.id == task.id else item for item in self.tasks])
+
     async def _refresh(self):
         tasks, created = await self._storage.load_tasks()
         goals = await self._storage.load_goals()
-        self.tasks = tasks
+        self._set_tasks(tasks)
         self.created = created
         self.goals = goals
 
@@ -80,11 +106,13 @@ class AppState:
 
     async def _rollover(self):
         today = date.today()
-        updated = [roll_forward(t, today) for t in self.tasks]
-        changed = [new for old, new in zip(self.tasks, updated) if old != new]
+        changed = [roll_forward(t, today) for t in self.open_tasks if t.scheduled < today.isoformat()]
         await self._storage.save_many(changed)
-        self.tasks = updated
+        day_changed = self.today != today
         self.today = today
+        if changed or day_changed:
+            updates = {task.id: task for task in changed}
+            self._set_tasks([updates.get(task.id, task) for task in self.tasks])
         self.rollover_error = ""
         if changed:
             log.debug("rolled %s unfinished tasks into today", len(changed))
@@ -127,10 +155,14 @@ class AppState:
                 await self._storage.save(task)
             else:
                 complete = bool(draft.checklist) and all(item.done for item in draft.checklist)
-                task = await self._storage.create(**fields, scheduled=self.today.isoformat() if complete else scheduled,
+                task, created = await self._storage.create(**fields, scheduled=self.today.isoformat() if complete else scheduled,
                     status="done" if complete else "new", completed_on=self.today.isoformat() if complete else None,
                     status_changed=local_now())
-            await self._refresh()
+                self.created = {**self.created, task.id: created}
+            if existing:
+                self._replace_task(task)
+            else:
+                self._set_tasks([task, *self.tasks])
             return task
 
     async def change_status(self, task_id: str, status: str):
@@ -150,7 +182,7 @@ class AppState:
                 checklist[0] = replace(checklist[0], done=False)
             task = transition(replace(task, checklist=checklist), status, self.today)
             await self._storage.save(task)
-            self.tasks = [task if t.id == task_id else t for t in self.tasks]
+            self._replace_task(task)
 
     async def move_task(self, task_id: str, tomorrow: bool):
         async with self._lock:
@@ -160,7 +192,7 @@ class AppState:
                 raise ValueError("Only unfinished tasks can be rescheduled.")
             task = replace(task, scheduled=(self.today + timedelta(days=tomorrow)).isoformat())
             await self._storage.save(task)
-            self.tasks = [task if t.id == task_id else t for t in self.tasks]
+            self._replace_task(task)
 
     async def save_goal(self, draft, goal_id=None):
         errors = validate_goal(draft)
@@ -170,8 +202,18 @@ class AppState:
             await self._rollover()
             if goal_id and not self.goal(goal_id):
                 raise ValueError("This goal no longer exists.")
-            goal = await self._storage.save_goal(draft, goal_id, self.today.isoformat(), local_now())
-            await self._refresh()
+            goal, new_refs = await self._storage.save_goal(draft, goal_id, self.today.isoformat(), local_now())
+            self.goals = [goal if item.id == goal.id else item for item in self.goals] if goal_id else [goal, *self.goals]
+            if new_refs:
+                # Read only newly created tasks, not the entire historical workspace.
+                try:
+                    snapshots = []
+                    for offset in range(0, len(new_refs), 50):
+                        snapshots.extend(await asyncio.gather(*(ref.get() for ref in new_refs[offset:offset + 50])))
+                    self.created = {**self.created, **{s.id: s.created_at for s in snapshots}}
+                    self._set_tasks([*[s.value for s in snapshots], *self.tasks])
+                except Exception:
+                    await self._refresh()
             return goal
 
     async def link_goal(self, task_id, goal_id):
@@ -183,7 +225,7 @@ class AppState:
                 raise ValueError("Task not found.")
             updated = replace(task, goal_id=goal_id)
             await self._storage.save(updated)
-            self.tasks = [updated if t.id == task_id else t for t in self.tasks]
+            self._replace_task(updated)
 
     async def save_checklist(self, task_id, checklist):
         if any(not item.title.strip() for item in checklist):
@@ -195,7 +237,22 @@ class AppState:
                 raise ValueError("Task not found.")
             updated = checklist_status(replace(task, checklist=checklist), self.today)
             await self._storage.save(updated)
-            self.tasks = [updated if t.id == task_id else t for t in self.tasks]
+            self._replace_task(updated)
+
+    async def pick_agent_bundle(self):
+        return await self._backups.pick(self.settings.language, agent=True)
+
+    async def import_agent_bundle(self, raw):
+        bundle = parse_bundle(raw)
+        async with self._lock:
+            receipt, created = await AgentImports(self._storage).commit(bundle,
+                {goal.id for goal in self.goals}, date.today(), local_now())
+            await self._refresh()
+            await self._rollover()
+        return receipt_json(receipt, created)
+
+    async def save_agent_receipt(self, text):
+        return await self._backups.save(text.encode("utf-8"), self.settings.language, receipt=True)
 
     async def export_backup(self):
         async with self._lock:

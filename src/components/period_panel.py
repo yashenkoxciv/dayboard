@@ -5,6 +5,7 @@ import theme
 from components.task_card import TaskCard
 from models import Task
 from i18n import use_translation
+from components.pagination import use_pagination
 
 EMPTY = {
     "Yesterday": "Tasks completed yesterday appear here.",
@@ -14,14 +15,15 @@ EMPTY = {
 
 
 @ft.component
-def PeriodPanel(period: str, tasks: list[Task], today, filtering: bool = False):
+def PeriodPanel(period: str, tasks: list[Task], today, filtering: bool = False, filter_key=""):
     t = use_translation()
     focus = period == "Today"
     day = today + timedelta(days={"Yesterday": -1, "Today": 0, "Tomorrow": 1}[period])
     ordered = sorted(tasks, key=lambda t: ({"ongoing": 0, "new": 1, "done": 2}.get(t.status, 3), t.title.casefold()))
+    visible, pagination = use_pagination(ordered, (period, filter_key))
     if ordered:
         content = ft.ListView(expand=True, spacing=0,
-                              controls=[TaskCard(t, key=t.id) for t in ordered])
+                              controls=[TaskCard(t, key=t.id) for t in visible])
     else:
         content = ft.Container(expand=True, padding=theme.Space.XL,
             content=ft.Column(tight=True, spacing=theme.Space.M, controls=[
@@ -44,6 +46,7 @@ def PeriodPanel(period: str, tasks: list[Task], today, filtering: bool = False):
                                 color=ft.Colors.ON_PRIMARY_CONTAINER if focus else ft.Colors.ON_SURFACE_VARIANT),
                     ])),
                 content,
+                pagination,
                 ft.Container(padding=ft.Padding.symmetric(horizontal=theme.Space.M, vertical=theme.Space.S),
                     bgcolor=ft.Colors.SURFACE_CONTAINER_LOW,
                     border=ft.Border.only(top=ft.BorderSide(theme.BORDER_WIDTH, ft.Colors.OUTLINE_VARIANT)),

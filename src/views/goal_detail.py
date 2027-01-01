@@ -7,6 +7,7 @@ from state import StateContext
 from components.screen import Screen, PrimaryAction
 from components.states import LoadingState, ErrorState, EmptyState
 from components.goal_tasks import GoalTaskRow, LinkGoalTask
+from components.pagination import use_pagination
 
 
 @ft.component
@@ -17,6 +18,8 @@ def GoalDetailScreen():
     goal_id = ft.use_route_params()["goal_id"]
     goal = state.goal(goal_id)
     primary = None
+    linked = state.tasks_for_goal(goal_id)
+    visible, pagination = use_pagination(linked, goal_id)
     if state.status == "loading":
         body = LoadingState()
     elif state.status == "error":
@@ -24,7 +27,6 @@ def GoalDetailScreen():
     elif not goal:
         body = EmptyState(ft.Icons.FLAG, "Goal not found", "Return to Goals to choose another goal.")
     else:
-        linked = [task for task in state.tasks if task.goal_id == goal_id]
         done, total, achieved = goal_progress(linked)
         primary = PrimaryAction("Edit goal", ft.Icons.EDIT, lambda: page.navigate(f"/goals/{goal_id}/edit"))
         body = ft.Container(expand=True, max_width=theme.FORM_WIDTH,
@@ -40,7 +42,8 @@ def GoalDetailScreen():
                         on_click=lambda: page.navigate(f"/goals/{goal_id}/tasks/new"))]),
                     LinkGoalTask(goal),
                     ft.Text(t("Linked tasks"), theme_style=theme.Text.TITLE),
-                    *[GoalTaskRow(task, key=task.id) for task in linked],
+                    pagination,
+                    *[GoalTaskRow(task, key=task.id) for task in visible],
                     ft.Text(t("All linked tasks done → goal achieved. Reopening a task reopens the goal. Unlinking keeps the task."),
                         color=ft.Colors.ON_SURFACE_VARIANT),
                 ]))

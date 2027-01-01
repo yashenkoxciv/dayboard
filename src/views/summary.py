@@ -7,6 +7,7 @@ from task_history import completed_in
 from components.screen import Screen
 from components.states import LoadingState, ErrorState
 from components.summary import SummaryTotals, CompletedTaskReport
+from components.pagination import use_pagination
 
 
 @ft.component
@@ -21,6 +22,7 @@ def SummaryScreen():
         and (goal == "__all" or (not task.goal_id if goal == "__none" else task.goal_id == goal))
         and (tag == "__all" or tag in task.tags)],
         key=lambda task: task.status_changed, reverse=True)
+    visible, pagination = use_pagination(tasks, (period, goal, tag))
     if state.status == "loading":
         body = LoadingState()
     elif state.status == "error":
@@ -46,7 +48,8 @@ def SummaryScreen():
                     on_select=lambda e: set_tag(e.control.value)),
                 SummaryTotals(tasks),
                 ft.Text(t("Completed tasks"), theme_style=theme.Text.TITLE),
-                *([CompletedTaskReport(task, key=task.id) for task in tasks] if tasks else [
+                pagination,
+                *([CompletedTaskReport(task, key=task.id) for task in visible] if tasks else [
                     ft.Container(padding=theme.Space.XL, content=ft.Column(tight=True,
                         spacing=theme.Space.M, controls=[
                             ft.Text(t("No completed tasks in this selection"), theme_style=theme.Text.TITLE),

@@ -27,6 +27,7 @@ def BackupScreen():
     t = use_translation()
     run_action, _ = use_feedback()
     state = ft.use_context(StateContext)
+    page = ft.context.page
     busy, set_busy = ft.use_state(False)
     result, set_result = ft.use_state("")
 
@@ -43,7 +44,7 @@ def BackupScreen():
         set_result("")
         ok, count = await run_action(state.import_backup(), "Couldn't import this backup. Your existing tasks have been kept.")
         if ok and count is not None:
-            set_result(t("Imported {count} records (tasks and goals). Existing IDs were skipped; unfinished tasks were rolled into Today as needed.", count=count))
+            set_result(t("Imported {count} workspace records. Existing IDs were skipped; unfinished tasks were rolled into Today as needed.", count=count))
         set_busy(False)
 
     if state.status == "loading":
@@ -62,6 +63,8 @@ def BackupScreen():
                                "Export JSON backup", ft.Icons.SAVE_AS, export, busy),
                     BackupCard("Import workspace", "Open a Dayboard JSON backup to add tasks and goals to this device. Existing records with the same ID stay unchanged, even if the backup is newer. Use a fresh workspace for an exact transfer.",
                                "Import JSON backup", ft.Icons.FILE_UPLOAD, restore, busy),
+                    BackupCard("Agent integrations", "Create goals and tasks from a validated agent JSON file. Review before importing; repeated import IDs do not create duplicates.",
+                               "Open agent integrations", ft.Icons.FILE_UPLOAD, lambda: page.navigate("/backup/agents"), busy),
                     *([ft.ProgressBar()] if busy else []),
                     *([ft.Text(result, key="backup-result", color=ft.Colors.PRIMARY, selectable=True)] if result else []),
                     ft.Text(t("Keep a backup somewhere safe. Preview, installed apps, and other devices each have separate local storage. Backups contain your notes in recoverable form; they are not encrypted."),

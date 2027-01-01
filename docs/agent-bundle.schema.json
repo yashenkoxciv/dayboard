@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dayboard agent bundle v1",
+  "description": "User-reviewed, create-only import. The app also checks the 1 MiB UTF-8 limit, combined 1–200 records, unique keys, normalized tags and goal references.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "import_id"],
+  "properties": {
+    "format": {"const": "dayboard-agent"},
+    "version": {"type": "integer", "const": 1},
+    "import_id": {"$ref": "#/$defs/key"},
+    "source": {"type": "string", "pattern": "\\S", "maxLength": 120, "default": "external-agent"},
+    "goals": {"type": "array", "maxItems": 200, "default": [], "items": {"$ref": "#/$defs/goal"}},
+    "tasks": {"type": "array", "maxItems": 200, "default": [], "items": {"$ref": "#/$defs/task"}}
+  },
+  "anyOf": [
+    {"required": ["goals"], "properties": {"goals": {"minItems": 1}}},
+    {"required": ["tasks"], "properties": {"tasks": {"minItems": 1}}}
+  ],
+  "$defs": {
+    "key": {"type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},
+    "title": {"type": "string", "pattern": "\\S", "maxLength": 240},
+    "longText": {"type": "string", "maxLength": 20000, "default": ""},
+    "nullableKey": {"anyOf": [{"$ref": "#/$defs/key"}, {"type": "null"}]},
+    "goal": {
+      "type": "object", "additionalProperties": false, "required": ["key", "title"],
+      "properties": {
+        "key": {"$ref": "#/$defs/key"},
+        "title": {"$ref": "#/$defs/title"},
+        "description": {"$ref": "#/$defs/longText"}
+      }
+    },
+    "task": {
+      "type": "object", "additionalProperties": false, "required": ["key", "title"],
+      "properties": {
+        "key": {"$ref": "#/$defs/key"},
+        "title": {"$ref": "#/$defs/title"},
+        "description": {"$ref": "#/$defs/longText"},
+        "notes": {"$ref": "#/$defs/longText"},
+        "tags": {"type": "array", "minItems": 1, "maxItems": 20, "default": ["personal"], "items": {"type": "string", "pattern": "\\S", "maxLength": 80}},
+        "period": {"type": "string", "enum": ["today", "tomorrow"], "default": "today"},
+        "goal_key": {"$ref": "#/$defs/nullableKey"},
+        "goal_id": {"$ref": "#/$defs/nullableKey"},
+        "checklist": {"type": "array", "maxItems": 100, "default": [], "items": {"type": "string", "pattern": "\\S", "maxLength": 500}}
+      },
+      "not": {
+        "required": ["goal_key", "goal_id"],
+        "properties": {"goal_key": {"type": "string"}, "goal_id": {"type": "string"}}
+      }
+    }
+  }
+}

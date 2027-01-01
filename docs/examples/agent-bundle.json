@@ -1,0 +1,30 @@
+{
+  "format": "dayboard-agent",
+  "version": 1,
+  "import_id": "planner:2027-01-01:workspace-review-001",
+  "source": "personal-planner",
+  "goals": [
+    {
+      "key": "workspace",
+      "title": "Organize the workspace",
+      "description": "Keep everyday planning easy."
+    }
+  ],
+  "tasks": [
+    {
+      "key": "review",
+      "title": "Review the task backlog",
+      "description": "Choose the next useful actions.",
+      "notes": "Leave uncertain priorities for review.",
+      "tags": ["planning"],
+      "period": "today",
+      "goal_key": "workspace",
+      "checklist": ["Review open tasks", "Choose three next actions"]
+    },
+    {
+      "key": "backup",
+      "title": "Export a workspace backup",
+      "period": "tomorrow"
+    }
+  ]
+}

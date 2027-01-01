@@ -8,6 +8,8 @@ def validate_goal(draft: GoalDraft) -> dict[str, str]:
         errors["title"] = "Give this goal a title."
     elif len(draft.title.strip()) > 240:
         errors["title"] = "Keep the title under 240 characters."
+    if len([title for title in draft.tasks.splitlines() if title.strip()]) > 200:
+        errors["tasks"] = "Create up to 200 initial tasks at once. Add more after saving the goal."
     if any(len(title.strip()) > 240 for title in draft.tasks.splitlines()):
         errors["tasks"] = "Keep each task title under 240 characters."
     return errors

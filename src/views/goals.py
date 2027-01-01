@@ -6,6 +6,7 @@ from goals import goal_progress
 from state import StateContext
 from components.screen import Screen, PrimaryAction
 from components.states import LoadingState, ErrorState, EmptyState
+from components.pagination import use_pagination
 
 
 @ft.component
@@ -13,7 +14,7 @@ def GoalCard(goal):
     t = use_translation()
     state = ft.use_context(StateContext)
     page = ft.context.page
-    tasks = [task for task in state.tasks if task.goal_id == goal.id]
+    tasks = state.tasks_for_goal(goal.id)
     done, total, achieved = goal_progress(tasks)
     return ft.Container(padding=theme.Space.XL, bgcolor=ft.Colors.SURFACE,
         border=ft.Border.all(theme.BORDER_WIDTH, ft.Colors.OUTLINE_VARIANT),
@@ -36,6 +37,7 @@ def GoalsScreen():
     t = use_translation()
     state = ft.use_context(StateContext)
     page = ft.context.page
+    visible, pagination = use_pagination(state.goals, "goals")
     if state.status == "loading":
         body = LoadingState()
     elif state.status == "error":
@@ -48,8 +50,9 @@ def GoalsScreen():
             ft.Text(t("Goals"), theme_style=theme.Text.HEADLINE),
             ft.Text(t("Achieved automatically when every linked task is done. Goals without tasks stay open."),
                 color=ft.Colors.ON_SURFACE_VARIANT),
+            pagination,
             ft.ListView(expand=True, spacing=theme.Space.M,
-                controls=[GoalCard(goal, key=goal.id) for goal in state.goals]),
+                controls=[GoalCard(goal, key=goal.id) for goal in visible]),
         ])
     return Screen("Goals", body, tab="/goals",
         primary=PrimaryAction("New goal", ft.Icons.FLAG, lambda: page.navigate("/goals/new")))

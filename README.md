@@ -23,7 +23,8 @@ The goal is to keep daily planning focused without losing unfinished work or the
 - **Archive:** retain older completed tasks together with their notes and dates.
 - **Summary:** review completed work by Today, Last 7 days, Last 30 days, or All time; filter by goal and tag; see completion counts, elapsed status-time distribution, average creation-to-completion time, reopenings, and task context.
 - **Three interface languages:** English, Russian, and Kazakh, selected in Settings and saved on this device. Task titles, descriptions, notes, and tags remain exactly as entered.
-- **Local persistence:** tasks survive app restarts on the same device and workspace.
+- **Local persistence:** record-based local storage, paged reads, targeted saves, and bounded list rendering for a growing task history. Tasks survive app restarts on the same device and workspace.
+- **Agent integrations:** review and import plain JSON proposals that create goals and tasks together, with validation, stable IDs, and duplicate-retry protection. No network server or account required.
 - **Portable backups:** export and import a versioned JSON backup.
 - **Pomodoro timer:** an always-available focus tool with start, pause, resume, reset, and short/long breaks.
 - **Classic desktop interface:** a compact toolbar and tabs, bordered day panes, dense task rows, and a local-workspace status bar. Narrow windows retain period tabs and bottom navigation.
@@ -101,7 +102,7 @@ Open **Backup** from the navigation to export or import a workspace.
 
 **Export JSON backup** creates a `dayboard-YYYY-MM-DD.json` file containing a complete encoded database archive. It includes task and goal records, checklist items, goal links, status histories, IDs, notes, tags, and original database timestamps.
 
-The JSON file is a backup container, not a plain task list intended for manual editing.
+The JSON file is a backup container, not a plain task list intended for manual editing. Agent import receipts are included as workspace records too; the imported-record count is not just a task count.
 
 ### Import
 
@@ -115,6 +116,23 @@ For an exact transfer to another device, import into a fresh workspace. After im
 - The Studio preview, a published web app, and installed apps each have separate local storage.
 - Browser storage can be cleared by the browser or the user. Keep regular backups of important work.
 - Backup files are **not encrypted** and contain recoverable task content. Store them somewhere appropriate for the sensitivity of your notes.
+
+## Long-term local storage
+
+The database keeps separate task, goal, and agent-receipt records, rather than rewriting one large JSON file or moving tasks between daily folders. Normal edits save only changed records. Startup reads use 500-record cursor pages, rollover writes are chunked, and lists render at most 50 records per page while search, progress, and summary totals cover all matching records.
+
+The app still holds the task catalog in memory after loading; this is not an unlimited-size database browser, and no multi-thousand-task performance benchmark is claimed. Prefer an installed app and regular backups for long-term use. See [local storage and file organization](docs/LOCAL_STORAGE.md) for limits, backup folder suggestions, and compatibility details.
+
+## External agents
+
+Open **Backup → Open agent integrations** to open or paste an agent's JSON proposal, validate it, review it, and explicitly create its goals and tasks. Existing records are never overwritten. A saved receipt maps proposal keys to real IDs; retrying the same import returns that receipt without duplicating work.
+
+- [Integration protocol and agent instructions](docs/AGENT_INTEGRATION.md)
+- [JSON Schema](docs/agent-bundle.schema.json)
+- [Starter bundle](docs/examples/agent-bundle.json)
+- [Repository agent guide](AGENTS.md)
+
+This is a local, user-approved import workflow, not an HTTP/MCP server, watched folder, or unattended database API.
 
 ## Pomodoro timer
 
@@ -150,7 +168,10 @@ src/
   translations/           English message keys with Russian and Kazakh catalogs
   state.py                Observable state and persistence actions
   timer_state.py          Session-only Pomodoro countdown and cycle logic
-  storage.py              Typed local database access
+  storage.py              Typed local database access and chunked reads/writes
+  agent_models.py         Agent proposal and receipt records
+  agent_import.py         Pure validation for the versioned agent protocol
+  agent_storage.py        Atomic create-only imports and replay protection
   backup.py               Versioned JSON backup encoding and validation
   services/backups.py     Save/open file dialogs
   components/             Screen shell, task cards, panels, and feedback
@@ -174,6 +195,7 @@ src/
 | `/archive` | Older completed tasks |
 | `/summary` | Completed-work summary and timing distribution |
 | `/backup` | Backup and transfer |
+| `/backup/agents` | Review agent proposals and save import receipts |
 | `/settings` | Language, appearance, board, and timer preferences |
 
 ## Working in Flet Studio

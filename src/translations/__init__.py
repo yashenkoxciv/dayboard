@@ -6,5 +6,6 @@ from translations.settings import MESSAGES as SETTINGS
 from translations.feedback import MESSAGES as FEEDBACK
 
 from translations.reports import MESSAGES as REPORTS
+from translations.agents import MESSAGES as AGENTS
 
-MESSAGES = {**COMMON, **TASKS, **GOALS, **SETTINGS, **FEEDBACK, **REPORTS}
+MESSAGES = {**COMMON, **TASKS, **GOALS, **SETTINGS, **FEEDBACK, **REPORTS, **AGENTS}

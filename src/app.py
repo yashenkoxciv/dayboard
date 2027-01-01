@@ -16,6 +16,7 @@ from views.task_form import TaskFormScreen
 from views.archive import ArchiveScreen
 from views.summary import SummaryScreen
 from views.backup import BackupScreen
+from views.agent_import import AgentImportScreen
 from views.settings import SettingsScreen
 from views.goals import GoalsScreen
 from views.goal_detail import GoalDetailScreen
@@ -37,7 +38,9 @@ ROUTES = [
     ]),
     ft.Route(path="archive", component=ArchiveScreen),
     ft.Route(path="summary", component=SummaryScreen),
-    ft.Route(path="backup", component=BackupScreen),
+    ft.Route(path="backup", component=BackupScreen, children=[
+        ft.Route(path="agents", component=AgentImportScreen),
+    ]),
     ft.Route(path="settings", component=SettingsScreen),
 ]
 

@@ -14,7 +14,7 @@ from i18n import use_translation
 def BoardHeader():
     t = use_translation()
     state = ft.use_context(StateContext)
-    today_tasks = [t for t in state.tasks if period_for(t, state.today) == "Today"]
+    today_tasks = [t for t in state.board_tasks if period_for(t, state.today) == "Today"]
     done = sum(t.status == "done" for t in today_tasks)
     return ft.Column(tight=True, spacing=theme.Space.XS, controls=[
         ft.Text(t("Tasks — {date}", date=t.date(state.today, weekday=True)), theme_style=theme.Text.TITLE),
@@ -35,9 +35,9 @@ def HomeScreen():
     async def retry_day():
         await run_action(state.refresh_day(), "Couldn't roll tasks forward. Please try again.")
 
-    panels = [PeriodPanel(p, [t for t in state.tasks if period_for(t, state.today) == p and matches(t, query)
+    panels = [PeriodPanel(p, [t for t in state.board_tasks if period_for(t, state.today) == p and matches(t, query)
                              and (p != "Today" or state.settings.show_completed_today or t.status != "done")],
-                          state.today, bool(query.strip()), key=p) for p in PERIODS]
+                          state.today, bool(query.strip()), filter_key=query, key=p) for p in PERIODS]
     search = ft.TextField(key="board-search", hint_text=t("Filter tasks or tags…"),
         prefix_icon=ft.Icons.SEARCH, value=query, dense=True, text_size=theme.FONT_BODY,
         on_change=lambda e: set_query(e.control.value),
