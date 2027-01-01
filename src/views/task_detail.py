@@ -12,7 +12,8 @@ from components.task_actions import TaskActions
 @ft.component
 def InformationSection(title: str, text: str):
     return ft.Container(padding=theme.Space.XL, border_radius=theme.Radius.L,
-        bgcolor=ft.Colors.SURFACE_CONTAINER_LOW,
+        bgcolor=ft.Colors.SURFACE,
+        border=ft.Border.all(theme.BORDER_WIDTH, ft.Colors.OUTLINE_VARIANT),
         content=ft.Column(tight=True, spacing=theme.Space.M,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH, controls=[
                 ft.Text(title, theme_style=theme.Text.TITLE, color=ft.Colors.ON_SURFACE),

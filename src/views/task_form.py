@@ -52,9 +52,9 @@ def TaskEditor(task: Task | None):
         content=ft.Column(expand=True, scroll=ft.ScrollMode.AUTO, spacing=theme.Space.XL,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH, controls=[
                 ft.Container(height=theme.Space.S),
-                ft.Text("Make it clear. Make it doable." if not task else "Keep the details close.",
+                ft.Text("New task" if not task else "Task properties",
                         theme_style=theme.Text.HEADLINE),
-                ft.Text("A title, a few tags, and space to think. New tasks start with the New status."
+                ft.Text("Enter a title and at least one tag. New tasks start with the New status."
                         if not task else "Editing details won't change the task's status or completion date.",
                         color=ft.Colors.ON_SURFACE_VARIANT),
                 FormFields(draft, errors, edit, save, bool(task and task.status == "done"), saving),

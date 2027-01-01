@@ -12,7 +12,7 @@ logging.getLogger("app").setLevel(LOG_LEVEL)
 
 def main(page: ft.Page):
     page.title = "Dayboard"
-    page.theme_mode = ft.ThemeMode.SYSTEM
+    page.theme_mode = ft.ThemeMode.LIGHT
     page.theme = theme.build_theme()
     page.dark_theme = theme.build_dark_theme()
     page.render_views(App)

@@ -10,10 +10,10 @@ from components.feedback import run_action
 @ft.component
 def BackupCard(title: str, message: str, button: str, icon, action, busy: bool):
     return ft.Container(padding=theme.Space.XL, border_radius=theme.Radius.L,
-        bgcolor=ft.Colors.SURFACE_CONTAINER_LOW,
+        bgcolor=ft.Colors.SURFACE,
+        border=ft.Border.all(theme.BORDER_WIDTH, ft.Colors.OUTLINE_VARIANT),
         content=ft.Column(tight=True, spacing=theme.Space.L,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH, controls=[
-                ft.Icon(icon, size=theme.EMPTY_PADDING, color=ft.Colors.PRIMARY),
                 ft.Text(title, theme_style=theme.Text.TITLE, color=ft.Colors.ON_SURFACE),
                 ft.Text(message, color=ft.Colors.ON_SURFACE_VARIANT),
                 ft.OutlinedButton(button, icon=icon, on_click=action, disabled=busy),
@@ -51,12 +51,12 @@ def BackupScreen():
             content=ft.Column(expand=True, scroll=ft.ScrollMode.AUTO, spacing=theme.Space.XL,
                 horizontal_alignment=ft.CrossAxisAlignment.STRETCH, controls=[
                     ft.Container(height=theme.Space.S),
-                    ft.Text("Your work. Yours to keep.", theme_style=theme.Text.HEADLINE),
+                    ft.Text("Backup & transfer", theme_style=theme.Text.HEADLINE),
                     ft.Text(f"{len(state.tasks)} tasks stored locally on this device. No account, no cloud sync.",
                             color=ft.Colors.ON_SURFACE_VARIANT),
-                    BackupCard("Take your workspace with you", "Export every task, description, note, tag, and original timestamp in one versioned JSON backup. The file contains a complete encoded database archive.",
+                    BackupCard("Export workspace", "Export every task, description, note, tag, and original timestamp in one versioned JSON backup. The file contains a complete encoded database archive.",
                                "Export JSON backup", ft.Icons.SAVE_AS, export, busy),
-                    BackupCard("Pick up on another device", "Open a Dayboard JSON backup to add tasks to this device. Existing tasks with the same ID stay unchanged, even if the backup is newer. Use a fresh workspace for an exact transfer.",
+                    BackupCard("Import workspace", "Open a Dayboard JSON backup to add tasks to this device. Existing tasks with the same ID stay unchanged, even if the backup is newer. Use a fresh workspace for an exact transfer.",
                                "Import JSON backup", ft.Icons.FILE_UPLOAD, restore, busy),
                     *([ft.ProgressBar()] if busy else []),
                     *([ft.Text(result, key="backup-result", color=ft.Colors.PRIMARY, selectable=True)] if result else []),

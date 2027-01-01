@@ -1,5 +1,6 @@
 """Application contexts, lifecycle, and routes."""
 import asyncio
+import logging
 import flet as ft
 import theme
 from components.screen import CompactContext
@@ -7,6 +8,7 @@ from components.pomodoro import PomodoroPanel
 from services.backups import Backups
 from state import AppState, StateContext
 from storage import Storage
+from timer_state import TimerContext
 from views.home import HomeScreen
 from views.task_detail import TaskDetailScreen
 from views.task_form import TaskFormScreen
@@ -49,16 +51,26 @@ def App():
         task = asyncio.create_task(state.timer.watch())
         return task.cancel
 
-    ft.use_dialog(ft.AlertDialog(
-        title=ft.Text("Pomodoro timer"),
-        content=PomodoroPanel(state.timer),
-        scrollable=True,
-        actions=[ft.TextButton("Close", key="pomodoro-close", on_click=state.timer.close)],
-        on_dismiss=state.timer.close,
-    ) if state.timer.is_open else None)
     ft.use_effect(watch_timer, [])
     ft.use_effect(watch_width, [])
     ft.use_effect(state.load, [])
     ft.use_effect(watch_days, [])
-    return StateContext(state, lambda: CompactContext(
-        compact, lambda: ft.Router(ROUTES, manage_views=True)))
+    return StateContext(state, lambda: TimerContext(state.timer,
+        lambda: CompactContext(compact, ApplicationViews)))
+
+
+@ft.component
+def ApplicationViews():
+    # The timer has its own context: nested observables don't notify AppState.
+    timer = ft.use_context(TimerContext)
+    logging.getLogger("app.dialog").debug("Render timer dialog: %s", timer.is_open)
+    ft.use_dialog(ft.AlertDialog(
+        title=ft.Text("Pomodoro timer", theme_style=theme.Text.TITLE),
+        shape=ft.RoundedRectangleBorder(radius=theme.Radius.L),
+        bgcolor=ft.Colors.SURFACE,
+        content=PomodoroPanel(),
+        scrollable=True,
+        actions=[ft.TextButton("Close", key="pomodoro-close", on_click=timer.close)],
+        on_dismiss=timer.close,
+    ) if timer.is_open else None)
+    return ft.Router(ROUTES, manage_views=True)

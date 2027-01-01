@@ -1,11 +1,14 @@
 """Session-only Pomodoro state, independent of task storage and navigation."""
 import asyncio
 import math
+import logging
 import time
 import flet as ft
 
 DURATIONS = {"focus": 25 * 60, "short": 5 * 60, "long": 15 * 60}
 LABELS = {"focus": "Focus", "short": "Short break", "long": "Long break"}
+log = logging.getLogger(f"app.{__name__}")
+TimerContext = ft.create_context(None)
 
 
 def format_remaining(seconds: int) -> str:
@@ -27,6 +30,7 @@ class PomodoroState:
 
     def open(self):
         self.is_open = True
+        log.debug("Pomodoro opened: is_open=%s", self.is_open)
 
     def close(self):
         self.is_open = False

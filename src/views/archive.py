@@ -29,13 +29,13 @@ def ArchiveScreen():
         body = ft.Column(expand=True, spacing=theme.Space.L,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH, controls=[
                 ft.Container(height=theme.Space.S),
-                ft.Text("Look how far you've come.", theme_style=theme.Text.HEADLINE),
+                ft.Text("Completed tasks", theme_style=theme.Text.HEADLINE),
                 ft.Text("Completed tasks older than yesterday. All your notes, kept with them.",
                         color=ft.Colors.ON_SURFACE_VARIANT),
                 ft.TextField(key="archive-search", hint_text="Search the archive…", prefix_icon=ft.Icons.SEARCH,
                              value=query, on_change=lambda e: set_query(e.control.value)),
-                ft.ListView(expand=True, spacing=theme.Space.M, controls=entries) if entries else EmptyState(
-                    ft.Icons.ARCHIVE, "No matches" if query else "Your progress lives here",
+                ft.ListView(expand=True, spacing=theme.Space.S, controls=entries) if entries else EmptyState(
+                    ft.Icons.ARCHIVE, "No matches" if query else "Archive is empty",
                     "Try a different search." if query else "Older completed tasks will find their way here automatically."),
             ])
     return Screen("Archive", body, tab="/archive")

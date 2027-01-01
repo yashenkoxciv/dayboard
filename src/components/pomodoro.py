@@ -1,14 +1,12 @@
 """A small always-available Pomodoro launcher and its focus controls."""
 import flet as ft
 import theme
-from state import StateContext
-from timer_state import DURATIONS, LABELS, format_remaining
+from timer_state import TimerContext, DURATIONS, LABELS, format_remaining
 
 
 @ft.component
 def PomodoroLauncher():
-    state = ft.use_context(StateContext)
-    timer = state.timer
+    timer = ft.use_context(TimerContext)
     label = format_remaining(timer.remaining)
     if not timer.running and timer.remaining == DURATIONS[timer.mode]:
         label = "Pomodoro"
@@ -31,7 +29,8 @@ def PomodoroMode(mode: str, timer):
 
 
 @ft.component
-def PomodoroPanel(timer):
+def PomodoroPanel():
+    timer = ft.use_context(TimerContext)
     progress = 1 - timer.remaining / DURATIONS[timer.mode]
     paused = not timer.running and timer.remaining != DURATIONS[timer.mode]
     return ft.Container(width=theme.TIMER_WIDTH,
@@ -40,7 +39,9 @@ def PomodoroPanel(timer):
                 ft.Row(wrap=True, spacing=theme.Space.S, run_spacing=theme.Space.S,
                        controls=[PomodoroMode(mode, timer, key=mode) for mode in DURATIONS]),
                 ft.Container(padding=theme.Space.XL, bgcolor=ft.Colors.SURFACE_CONTAINER_LOW,
-                    border_radius=theme.Radius.L, content=ft.Column(tight=True,
+                    border_radius=theme.Radius.L,
+                    border=ft.Border.all(theme.BORDER_WIDTH, ft.Colors.OUTLINE_VARIANT),
+                    content=ft.Column(tight=True,
                         spacing=theme.Space.M, horizontal_alignment=ft.CrossAxisAlignment.CENTER, controls=[
                             ft.Text(LABELS[timer.mode].upper(), theme_style=theme.Text.LABEL,
                                     color=ft.Colors.ON_SURFACE_VARIANT),
