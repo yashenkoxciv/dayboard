@@ -6,6 +6,7 @@ from datetime import date, timedelta
 import flet as ft
 from backup import encode_backup, decode_backup
 from models import Task, TaskDraft
+from timer_state import PomodoroState
 from tasks import local_now, parse_tags, roll_forward, validate, STATUSES
 
 log = logging.getLogger(f"app.{__name__}")
@@ -17,6 +18,7 @@ class AppState:
         self._storage = storage
         self._backups = backups
         self._lock = asyncio.Lock()
+        self.timer = PomodoroState()
         self.status = "loading"
         self.tasks: list[Task] = []
         self.created = {}

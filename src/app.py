@@ -3,6 +3,7 @@ import asyncio
 import flet as ft
 import theme
 from components.screen import CompactContext
+from components.pomodoro import PomodoroPanel
 from services.backups import Backups
 from state import AppState, StateContext
 from storage import Storage
@@ -44,6 +45,18 @@ def App():
         task = asyncio.create_task(state.watch_days())
         return task.cancel
 
+    def watch_timer():
+        task = asyncio.create_task(state.timer.watch())
+        return task.cancel
+
+    ft.use_dialog(ft.AlertDialog(
+        title=ft.Text("Pomodoro timer"),
+        content=PomodoroPanel(state.timer),
+        scrollable=True,
+        actions=[ft.TextButton("Close", key="pomodoro-close", on_click=state.timer.close)],
+        on_dismiss=state.timer.close,
+    ) if state.timer.is_open else None)
+    ft.use_effect(watch_timer, [])
     ft.use_effect(watch_width, [])
     ft.use_effect(state.load, [])
     ft.use_effect(watch_days, [])

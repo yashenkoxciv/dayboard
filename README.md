@@ -21,6 +21,7 @@ The goal is to keep daily planning focused without losing unfinished work or the
 - **Archive:** retain older completed tasks together with their notes and dates.
 - **Local persistence:** tasks survive app restarts on the same device and workspace.
 - **Portable backups:** export and import a versioned JSON backup.
+- **Pomodoro timer:** an always-available focus tool with start, pause, resume, reset, and short/long breaks.
 - **Adaptive appearance:** a muted violet theme that follows the system's light or dark mode.
 
 ## How the board works
@@ -70,6 +71,20 @@ For an exact transfer to another device, import into a fresh workspace. After im
 - Browser storage can be cleared by the browser or the user. Keep regular backups of important work.
 - Backup files are **not encrypted** and contain recoverable task content. Store them somewhere appropriate for the sensitivity of your notes.
 
+## Pomodoro timer
+
+Select **Pomodoro** in the header of any screen to open the timer without leaving your task or losing a form draft.
+
+- **Focus:** 25 minutes.
+- **Short break:** 5 minutes after a focus session.
+- **Long break:** 15 minutes after every fourth completed focus session.
+- Use **Start**, **Pause / Resume**, and **Reset** to control the current session.
+- To switch modes manually, pause the timer first. Selecting a mode starts a fresh countdown for that mode.
+- Close the timer panel to continue working. Its countdown stays visible in the header while you navigate between screens.
+- At completion, a message appears in the timer panel and the header changes to **Break ready** or **Focus ready**. The next session waits for you to press Start; it does not begin automatically.
+
+The timer uses a deadline rather than counting sleep intervals to avoid drift while running. If the app is suspended, it catches up when execution resumes. Timers and the completed-session count last only for the current app run: they reset when the app restarts and are not included in backups. There are no sounds, system notifications, or closed-app alarms.
+
 ## Technology and structure
 
 The project uses **Python 3.12+**, **Flet**, and **fletbase-sdk** for its local database. Dependencies and app metadata are declared in `pyproject.toml`.
@@ -85,6 +100,7 @@ src/
   models.py               Immutable task records and form drafts
   tasks.py                Scheduling rules, validation, and formatting
   state.py                Observable state and persistence actions
+  timer_state.py          Session-only Pomodoro countdown and cycle logic
   storage.py              Typed local database access
   backup.py               Versioned JSON backup encoding and validation
   services/backups.py     Save/open file dialogs

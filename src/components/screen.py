@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 import theme
+from components.pomodoro import PomodoroLauncher
 
 import flet as ft
 
@@ -98,7 +99,7 @@ def Screen(
             ],
         )
 
-    bar_actions = list(actions or [])
+    bar_actions = [PomodoroLauncher(), *(actions or [])]
     if primary and not compact:
         bar_actions.append(
             ft.FilledButton(primary.label, icon=primary.icon, on_click=primary.on_click)
