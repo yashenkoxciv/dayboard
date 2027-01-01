@@ -1,0 +1,31 @@
+[project]
+name = "dayboard"
+version = "1.0.0"
+requires-python = ">=3.12"
+authors = [
+    { name = "yashenkoxciv", email = "yashenkoxciv@gmail.com" }
+]
+dependencies = [
+    "flet",
+    "fletbase-sdk"
+]
+description = "A local-first personal task manager with a three-day board, task notes, and portable backups."
+
+[dependency-groups]
+dev = [
+    "flet-cli",
+    "flet-desktop",
+    "flet-web"
+]
+
+[tool.flet.metadata]
+title = "Dayboard"
+
+[tool.flet]
+org = "dev.flet"
+company = "yashenkoxciv"
+copyright = "Copyright (C) 2027 by yashenkoxciv"
+product = "Dayboard"
+
+[tool.flet.app]
+path = "src"
