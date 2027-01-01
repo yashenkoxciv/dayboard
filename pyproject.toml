@@ -21,6 +21,9 @@ dev = [
 [tool.flet.metadata]
 title = "Dayboard"
 
+[tool.flet.macos]
+icon_style = "grid"
+
 [tool.flet]
 org = "dev.flet"
 company = "yashenkoxciv"
