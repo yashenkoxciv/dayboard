@@ -100,6 +100,15 @@ class Storage:
             await batch.commit()
             await asyncio.sleep(0)
 
+    async def save_priorities(self, tasks: list[Task]):
+        if not tasks:
+            return
+        # Rank allocation must be atomic: a partial renumber would scramble order.
+        batch = self.db.batch()
+        for task in tasks:
+            batch.update(self.tasks.doc(task.id), {"priority_order": task.priority_order})
+        await batch.commit()
+
     async def export_archive(self) -> bytes:
         return await self.db.export_to()
 

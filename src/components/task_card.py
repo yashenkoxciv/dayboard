@@ -31,7 +31,7 @@ def StatusLabel(status: str):
 
 
 @ft.component
-def TaskCard(task: Task):
+def TaskCard(task: Task, reorderable: bool = False):
     t = use_translation()
     run_action, _ = use_feedback()
     state = ft.use_context(StateContext)
@@ -73,6 +73,10 @@ def TaskCard(task: Task):
         content=ft.Column(tight=True, spacing=theme.Space.S,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH, controls=[
                 ft.Row(spacing=theme.Space.S, controls=[
+                    *([ft.ReorderableDragHandle(content=ft.Container(
+                        padding=theme.Space.XS, tooltip=t("Drag to change priority"),
+                        content=ft.Icon(ft.Icons.DRAG_INDICATOR, size=theme.ICON_SIZE,
+                            color=ft.Colors.ON_SURFACE_VARIANT)))] if reorderable else []),
                     ft.Text(task.title, expand=True, max_lines=2, overflow=ft.TextOverflow.ELLIPSIS,
                             weight=ft.FontWeight.W_600, color=ft.Colors.ON_SURFACE),
                     *buttons,

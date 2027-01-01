@@ -24,6 +24,7 @@ Follow the [demo walkthrough](docs/DEMO_WORKSPACE.md) for the complete task list
 
 - **Three-day board:** side-by-side day panels on wide windows and period tabs on narrow windows.
 - **Task workflow:** New → Ongoing → Done, with the option to reopen completed tasks.
+- **Drag-to-prioritize:** drag the dotted handle beside a task title up or down within its day column. Higher tasks have higher priority; the order saves locally and travels in backups.
 - **Optional goals:** lightweight epics with a title, optional description, linked tasks, and live progress. Create a goal with new tasks, link existing tasks, or keep using tasks without goals.
 - **Optional checklists:** add, edit, remove, and check off task items. Completing every item automatically completes the task; unchecking an item reopens it.
 - **Task details:** title, description, notes, one or more tags, creation date, last status-change date, planned date, and completion date when applicable.
@@ -54,6 +55,14 @@ New tasks can be planned for Today or Tomorrow and begin with the **New** status
 Day boundaries follow the device's local calendar. The app checks for a new day while open and applies rollover when loading tasks. Moving an unfinished task to another day does not change its status-change timestamp. Completing a task records today's completion date. Reopening it returns it to Today with the Ongoing status.
 
 Editing a completed task's ordinary details preserves its completion date and status. Checklist changes can complete or reopen it.
+
+### Prioritizing tasks
+
+Drag the dotted handle beside a task title to place it above or below another task in the same column. The top is the highest priority. This works in Yesterday, Today, and Tomorrow; dragging changes order only, not status, planned date, or status history. Use the existing day-move buttons to reschedule tasks.
+
+The order is saved automatically and survives restarts and full-workspace backups. Tasks retain their priority rank when their status or day changes. Tasks without a custom rank use the original Ongoing → New → Done, then title ordering. Older records and backups need no migration.
+
+When searching, you can reorder the matching tasks; other tasks keep their relative order. Lists still show 50 tasks per page, and dragging is within the current page. Clear the search to see the full column order.
 
 ## Typical workflow
 

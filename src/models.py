@@ -53,6 +53,7 @@ class Task:
     checklist: list[ChecklistItem] = field(default_factory=list)
     status_history: list[StatusEvent] = field(default_factory=list)
     history_complete: bool = False
+    priority_order: int = 0
 
 
 @dataclass(frozen=True)

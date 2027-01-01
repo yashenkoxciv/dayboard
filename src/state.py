@@ -12,7 +12,8 @@ from goals import validate_goal
 from settings import validate_settings
 from timer_state import PomodoroState
 from task_history import transition
-from tasks import local_now, parse_tags, roll_forward, validate, checklist_status, STATUSES
+from tasks import local_now, parse_tags, roll_forward, validate, checklist_status, STATUSES, period_for
+from task_priority import reorder_updates
 
 log = logging.getLogger(f"app.{__name__}")
 
@@ -193,6 +194,19 @@ class AppState:
             task = replace(task, scheduled=(self.today + timedelta(days=tomorrow)).isoformat())
             await self._storage.save(task)
             self._replace_task(task)
+
+    async def reorder_task(self, task_id, target_id, period, after=False):
+        async with self._lock:
+            await self._rollover()
+            column = [task for task in self.board_tasks if period_for(task, self.today) == period]
+            ids = {task.id for task in column}
+            if task_id not in ids or target_id not in ids:
+                raise ValueError("The board changed. Please try again.")
+            changed = reorder_updates(column, task_id, target_id, after)
+            await self._storage.save_priorities(changed)
+            if changed:
+                updates = {task.id: task for task in changed}
+                self._set_tasks([updates.get(task.id, task) for task in self.tasks])
 
     async def save_goal(self, draft, goal_id=None):
         errors = validate_goal(draft)

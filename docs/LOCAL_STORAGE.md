@@ -10,7 +10,7 @@ Logical layout (not filesystem paths):
 dayboard
 ├── tasks/{database-generated-id}
 │   └── title, description, notes, tags, scheduling, goal_id,
-│       checklist, status history, history coverage
+│       checklist, status history, history coverage, priority_order
 ├── goals/{database-generated-id}
 │   └── title, description
 └── agent_imports/{database-generated-id}
@@ -36,6 +36,14 @@ The SDK owns physical database files, indexes, locking, and platform-specific lo
 - Board day panes, Archive, Goals, linked-goal task lists, and detailed Summary results render **50 records per page**. Searches and Summary totals still use the whole matching catalog, not just the visible page.
 - The goal-link selector shows up to 50 matching unassigned tasks; search to narrow it down. A goal can have more than 50 tasks, and its progress includes them all.
 - Creating a goal with initial task titles is limited to 200 new tasks in one save. Additional tasks can be created or linked afterward; this is not a limit on goal size.
+
+### Saved board priority
+
+Tasks have an integer `priority_order` with a default of `0`, so older records and backups load without migration. Board columns sort by this rank, then status/title and stable task ID. Dragging changes only rank fields; it never adds status-history events or changes scheduling.
+
+Ranks leave gaps so most drops update just the moved task. The first middle drop among equal ranks, or an exhausted gap, reallocates spaced ranks within that board column. Those rank-only updates are committed in one atomic batch to prevent a partially applied order. State changes after the save succeeds; on failure the list returns to its saved order. Historical tasks outside the column are not rewritten. Full database backups include ranks automatically.
+
+Filtering and 50-record pagination limit which tasks can be dragged, not the saved ordering catalog: a drop resolves stable task IDs in the whole column and preserves the relative order of all other tasks.
 
 ### Boundaries, not a claim of unlimited scale
 
