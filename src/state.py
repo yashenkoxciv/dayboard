@@ -5,7 +5,8 @@ from dataclasses import replace
 from datetime import date, timedelta
 import flet as ft
 from backup import encode_backup, decode_backup
-from models import Task, TaskDraft
+from models import Task, TaskDraft, AppSettings
+from settings import validate_settings
 from timer_state import PomodoroState
 from tasks import local_now, parse_tags, roll_forward, validate, STATUSES
 
@@ -19,6 +20,9 @@ class AppState:
         self._backups = backups
         self._lock = asyncio.Lock()
         self.timer = PomodoroState()
+        self.settings = AppSettings()
+        self.settings_status = "loading"
+        self._settings_lock = asyncio.Lock()
         self.status = "loading"
         self.tasks: list[Task] = []
         self.created = {}
@@ -34,8 +38,27 @@ class AppState:
         self.tasks = tasks
         self.created = created
 
+    async def load_preferences(self):
+        self.settings_status = "loading"
+        try:
+            async with self._settings_lock:
+                self.settings = await self._storage.load_settings()
+                self.timer.configure(self.settings)
+            self.settings_status = "ready"
+        except Exception:
+            log.exception("loading settings failed")
+            self.settings_status = "error"
+
+    async def update_settings(self, **changes):
+        async with self._settings_lock:
+            updated = validate_settings(replace(self.settings, **changes))
+            await self._storage.save_settings(updated)
+            self.settings = updated
+            self.timer.configure(updated)
+
     async def load(self):
         self.status = "loading"
+        await self.load_preferences()
         try:
             async with self._lock:
                 await self._storage.open()

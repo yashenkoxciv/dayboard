@@ -22,7 +22,8 @@ The goal is to keep daily planning focused without losing unfinished work or the
 - **Local persistence:** tasks survive app restarts on the same device and workspace.
 - **Portable backups:** export and import a versioned JSON backup.
 - **Pomodoro timer:** an always-available focus tool with start, pause, resume, reset, and short/long breaks.
-- **Classic desktop interface:** a light gray workspace, compact toolbar and tabs, bordered day panes, dense task rows, and a local-workspace status bar. Narrow windows retain period tabs and bottom navigation.
+- **Classic desktop interface:** a compact toolbar and tabs, bordered day panes, dense task rows, and a local-workspace status bar. Narrow windows retain period tabs and bottom navigation.
+- **Settings:** choose Light, Dark, or Follow system; set the default day for new tasks; show or hide completed tasks on Today; customize focus and break durations. Preferences save automatically on this device and are separate from task backups.
 
 ## How the board works
 

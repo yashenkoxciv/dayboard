@@ -20,13 +20,26 @@ def format_remaining(seconds: int) -> str:
 class PomodoroState:
     def __init__(self):
         self.mode = "focus"
-        self.remaining = DURATIONS["focus"]
+        self.durations = dict(DURATIONS)
+        self.total = self.durations["focus"]
+        self.remaining = self.total
         self.running = False
         self.completed = 0
         self.is_open = False
         self.notice = ""
         self._deadline = None
         self._seconds_left = float(self.remaining)
+
+    def configure(self, settings):
+        idle = not self.running and self.remaining == self.total
+        self.durations = {"focus": settings.focus_minutes * 60,
+                          "short": settings.short_break_minutes * 60,
+                          "long": settings.long_break_minutes * 60}
+        # Don't interrupt running or paused sessions; apply on reset or next session.
+        if idle:
+            self.total = self.durations[self.mode]
+            self.remaining = self.total
+            self._seconds_left = float(self.remaining)
 
     def open(self):
         self.is_open = True
@@ -39,7 +52,8 @@ class PomodoroState:
         if self.running or mode not in DURATIONS:
             return
         self.mode = mode
-        self.remaining = DURATIONS[mode]
+        self.total = self.durations[mode]
+        self.remaining = self.total
         self._seconds_left = float(self.remaining)
         self._deadline = None
         self.notice = ""
@@ -62,7 +76,8 @@ class PomodoroState:
     def reset(self):
         self.running = False
         self._deadline = None
-        self.remaining = DURATIONS[self.mode]
+        self.total = self.durations[self.mode]
+        self.remaining = self.total
         self._seconds_left = float(self.remaining)
         self.notice = ""
 
@@ -87,7 +102,8 @@ class PomodoroState:
         else:
             self.mode = "focus"
             self.notice = "Break complete! Ready for your next focus session?"
-        self.remaining = DURATIONS[self.mode]
+        self.total = self.durations[self.mode]
+        self.remaining = self.total
         self._seconds_left = float(self.remaining)
 
     async def watch(self):

@@ -67,12 +67,12 @@ def _build(dark: bool) -> ft.Theme:
         elevation=0,
     )
     text = ft.TextTheme(
-        body_medium=ft.TextStyle(size=FONT_BODY),
-        body_large=ft.TextStyle(size=FONT_BODY),
-        title_medium=ft.TextStyle(size=FONT_TITLE, weight=ft.FontWeight.W_600),
-        headline_medium=ft.TextStyle(size=FONT_HEADING, weight=ft.FontWeight.W_600),
-        label_medium=ft.TextStyle(size=FONT_SMALL),
-        label_large=ft.TextStyle(size=FONT_BODY),
+        body_medium=ft.TextStyle(size=FONT_BODY, color=ft.Colors.ON_SURFACE),
+        body_large=ft.TextStyle(size=FONT_BODY, color=ft.Colors.ON_SURFACE),
+        title_medium=ft.TextStyle(size=FONT_TITLE, weight=ft.FontWeight.W_600, color=ft.Colors.ON_SURFACE),
+        headline_medium=ft.TextStyle(size=FONT_HEADING, weight=ft.FontWeight.W_600, color=ft.Colors.ON_SURFACE),
+        label_medium=ft.TextStyle(size=FONT_SMALL, color=ft.Colors.ON_SURFACE),
+        label_large=ft.TextStyle(size=FONT_BODY, color=ft.Colors.ON_SURFACE),
     )
     palette = ft.ColorScheme(
         primary="#90B5DB" if dark else "#365F85",

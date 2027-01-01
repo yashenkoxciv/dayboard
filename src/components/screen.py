@@ -21,6 +21,7 @@ TABS = [
     Tab("/", "Tasks", ft.Icons.DASHBOARD, ft.Icons.DASHBOARD),
     Tab("/archive", "Archive", ft.Icons.ARCHIVE, ft.Icons.ARCHIVE),
     Tab("/backup", "Backup", ft.Icons.SAVE_AS, ft.Icons.SAVE_AS),
+    Tab("/settings", "Settings", ft.Icons.SETTINGS, ft.Icons.SETTINGS),
 ]
 
 

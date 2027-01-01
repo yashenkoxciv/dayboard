@@ -31,7 +31,8 @@ def HomeScreen():
     async def retry_day():
         await run_action(state.refresh_day(), "Couldn't roll tasks forward. Please try again.")
 
-    panels = [PeriodPanel(p, [t for t in state.tasks if period_for(t, state.today) == p and matches(t, query)],
+    panels = [PeriodPanel(p, [t for t in state.tasks if period_for(t, state.today) == p and matches(t, query)
+                             and (p != "Today" or state.settings.show_completed_today or t.status != "done")],
                           state.today, bool(query.strip()), key=p) for p in PERIODS]
     search = ft.TextField(key="board-search", hint_text="Filter tasks or tags…",
         prefix_icon=ft.Icons.SEARCH, value=query, dense=True, text_size=theme.FONT_BODY,
@@ -43,14 +44,6 @@ def HomeScreen():
         body = ErrorState("Your local tasks couldn't be loaded. If another desktop window is open, close it and retry.", state.load)
     else:
         warnings = []
-        if not state.durable:
-            warnings.append(ft.Container(padding=ft.Padding.symmetric(horizontal=theme.Space.M),
-                border=ft.Border.all(theme.BORDER_WIDTH, ft.Colors.OUTLINE_VARIANT),
-                bgcolor=ft.Colors.SURFACE_CONTAINER_LOW, content=ft.Row(controls=[
-                    ft.Text("Browser storage may be cleared. Keep a backup.", expand=True,
-                            theme_style=theme.Text.LABEL, color=ft.Colors.ON_SURFACE_VARIANT),
-                    ft.TextButton("Back up", on_click=lambda: page.navigate("/backup")),
-                ])))
         if state.rollover_error:
             warnings.append(ft.Row(controls=[
                 ft.Text(state.rollover_error, expand=True, color=ft.Colors.ERROR),

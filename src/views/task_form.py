@@ -28,7 +28,8 @@ def TaskFormScreen():
 def TaskEditor(task: Task | None):
     state = ft.use_context(StateContext)
     page = ft.context.page
-    draft, set_draft = ft.use_state(lambda: draft_for(task, state.today))
+    draft, set_draft = ft.use_state(lambda: draft_for(task, state.today) if task else
+                                   replace(draft_for(None, state.today), period=state.settings.default_period))
     submitted, set_submitted = ft.use_state(False)
     saving, set_saving = ft.use_state(False)
     errors = validate(draft) if submitted else {}

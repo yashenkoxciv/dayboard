@@ -14,6 +14,7 @@ from views.task_detail import TaskDetailScreen
 from views.task_form import TaskFormScreen
 from views.archive import ArchiveScreen
 from views.backup import BackupScreen
+from views.settings import SettingsScreen
 
 ROUTES = [
     ft.Route(component=HomeScreen, children=[
@@ -24,6 +25,7 @@ ROUTES = [
     ]),
     ft.Route(path="archive", component=ArchiveScreen),
     ft.Route(path="backup", component=BackupScreen),
+    ft.Route(path="settings", component=SettingsScreen),
 ]
 
 
@@ -63,6 +65,14 @@ def App():
 def ApplicationViews():
     # The timer has its own context: nested observables don't notify AppState.
     timer = ft.use_context(TimerContext)
+    state = ft.use_context(StateContext)
+    page = ft.context.page
+
+    def apply_theme():
+        page.theme_mode = {"light": ft.ThemeMode.LIGHT, "dark": ft.ThemeMode.DARK,
+                           "system": ft.ThemeMode.SYSTEM}[state.settings.theme_mode]
+
+    ft.use_effect(apply_theme, [state.settings.theme_mode])
     logging.getLogger("app.dialog").debug("Render timer dialog: %s", timer.is_open)
     ft.use_dialog(ft.AlertDialog(
         title=ft.Text("Pomodoro timer", theme_style=theme.Text.TITLE),

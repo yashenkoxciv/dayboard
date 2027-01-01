@@ -22,3 +22,13 @@ class TaskDraft:
     notes: str = ""
     tags: str = "personal"
     period: str = "today"
+
+
+@dataclass(frozen=True)
+class AppSettings:
+    theme_mode: str = "light"
+    default_period: str = "today"
+    show_completed_today: bool = True
+    focus_minutes: int = 25
+    short_break_minutes: int = 5
+    long_break_minutes: int = 15
