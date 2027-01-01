@@ -5,7 +5,7 @@ from i18n import use_translation
 from state import StateContext
 from task_history import completed_in
 from components.screen import Screen
-from components.states import LoadingState, ErrorState, EmptyState
+from components.states import LoadingState, ErrorState
 from components.summary import SummaryTotals, CompletedTaskReport
 
 
@@ -29,7 +29,7 @@ def SummaryScreen():
         body = ft.Column(expand=True, scroll=ft.ScrollMode.AUTO, spacing=theme.Space.L,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH, controls=[
                 ft.Text(t("Completed-work summary"), theme_style=theme.Text.HEADLINE),
-                ft.Text(t("Currently completed tasks, grouped by their most recent completion date. Reopened tasks return here when completed again."),
+                ft.Text(t("Currently completed tasks, filtered by their most recent completion date. Reopened tasks return here when completed again."),
                     color=ft.Colors.ON_SURFACE_VARIANT),
                 ft.Dropdown(key="summary-period", label=t("Completed during"), value=period,
                     options=[ft.DropdownOption(key=key, text=t(label)) for key, label in
@@ -47,8 +47,12 @@ def SummaryScreen():
                 SummaryTotals(tasks),
                 ft.Text(t("Completed tasks"), theme_style=theme.Text.TITLE),
                 *([CompletedTaskReport(task, key=task.id) for task in tasks] if tasks else [
-                    EmptyState(ft.Icons.INSIGHTS, "No completed tasks in this selection",
-                        "Complete a task or choose another date range or goal.")]),
+                    ft.Container(padding=theme.Space.XL, content=ft.Column(tight=True,
+                        spacing=theme.Space.M, controls=[
+                            ft.Text(t("No completed tasks in this selection"), theme_style=theme.Text.TITLE),
+                            ft.Text(t("Complete a task or choose another date range or goal."),
+                                color=ft.Colors.ON_SURFACE_VARIANT),
+                        ]))]),
                 ft.Container(height=theme.Space.XL),
             ])
     return Screen("Summary", body, tab="/summary")

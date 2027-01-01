@@ -52,7 +52,9 @@ def task_timing(task: Task, created=None, now=None) -> TaskTiming:
             seconds[event.status] += (stop - start).total_seconds()
         if start <= end:
             known.add(event.status)
-    created_at = parse_time(created)
+    # New tasks record creation before the database assigns its metadata timestamp.
+    # Use that first event so immediately completed checklists have a zero lead time.
+    created_at = events[0][1] if task.history_complete and events else parse_time(created)
     lead = (end - created_at).total_seconds() if created_at and end >= created_at else None
     reopens = sum(previous.status == "done" and current.status != "done"
         for (previous, _), (current, _) in zip(events, events[1:]))

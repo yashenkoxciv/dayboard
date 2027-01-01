@@ -91,6 +91,7 @@ def _build(dark: bool) -> ft.Theme:
     return ft.Theme(
         color_scheme_seed=SEED, color_scheme=palette, font_family=FONT,
         scaffold_bgcolor=ft.Colors.SURFACE_CONTAINER,
+        navigation_bar_theme=ft.NavigationBarTheme(label_text_style=ft.TextStyle(size=FONT_SMALL)),
         text_theme=text,
         button_theme=ft.ButtonTheme(style=button),
         filled_button_theme=ft.FilledButtonTheme(style=button),

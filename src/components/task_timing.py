@@ -22,7 +22,7 @@ def TimeDistribution(seconds, known):
             ft.DataCell(ft.Text(t.duration(value))), ft.DataCell(ft.Text(share))]))
     return ft.Row(scroll=ft.ScrollMode.AUTO, controls=[ft.DataTable(
         columns=[ft.DataColumn(ft.Text(t("Status"))), ft.DataColumn(ft.Text(t("Recorded time"))),
-                 ft.DataColumn(ft.Text(t("Share of recorded time")))],
+                 ft.DataColumn(ft.Text(t("Share"), tooltip=t("Share of recorded time")))],
         rows=rows, column_spacing=theme.Space.XXL, horizontal_margin=theme.Space.M,
         data_row_min_height=theme.TOOLBAR_HEIGHT, data_row_max_height=theme.TOOLBAR_HEIGHT)])
 

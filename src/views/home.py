@@ -2,7 +2,7 @@
 import flet as ft
 import theme
 from state import StateContext
-from tasks import PERIODS, period_for, matches, date_label
+from tasks import PERIODS, period_for, matches
 from components.screen import Screen, PrimaryAction, CompactContext
 from components.period_panel import PeriodPanel
 from components.states import LoadingState, ErrorState

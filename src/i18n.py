@@ -28,6 +28,15 @@ class Translator:
         text = pair[0 if self.language == "ru" else 1] if pair and self.language != "en" else message
         return text.format(**values) if values else text
 
+    def tab_label(self, message):
+        # Six destinations need short labels on narrow screens; tooltips stay full.
+        short = {
+            "ru": {"Backup": "Копии", "Settings": "Опции"},
+            "kk": {"Tasks": "Істер", "Goals": "Мақсат", "Summary": "Есеп",
+                   "Backup": "Көшірме", "Settings": "Баптау"},
+        }
+        return short.get(self.language, {}).get(message, self(message))
+
     def date(self, value, weekday=False):
         if not value:
             return "—"

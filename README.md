@@ -21,11 +21,13 @@ The goal is to keep daily planning focused without losing unfinished work or the
 - **Automatic daily rollover:** unfinished work moves forward instead of being left behind.
 - **Search:** find tasks by title, description, notes, or tags on the board and in the archive.
 - **Archive:** retain older completed tasks together with their notes and dates.
+- **Summary:** review completed work by Today, Last 7 days, Last 30 days, or All time; filter by goal and tag; see completion counts, elapsed status-time distribution, average creation-to-completion time, reopenings, and task context.
+- **Three interface languages:** English, Russian, and Kazakh, selected in Settings and saved on this device. Task titles, descriptions, notes, and tags remain exactly as entered.
 - **Local persistence:** tasks survive app restarts on the same device and workspace.
 - **Portable backups:** export and import a versioned JSON backup.
 - **Pomodoro timer:** an always-available focus tool with start, pause, resume, reset, and short/long breaks.
 - **Classic desktop interface:** a compact toolbar and tabs, bordered day panes, dense task rows, and a local-workspace status bar. Narrow windows retain period tabs and bottom navigation.
-- **Settings:** choose Light, Dark, or Follow system; set the default day for new tasks; show or hide completed tasks on Today; customize focus and break durations. Preferences save automatically on this device and are separate from task backups.
+- **Settings:** choose English, Russian, or Kazakh; choose Light, Dark, or Follow system; set the default day for new tasks; show or hide completed tasks on Today; customize focus and break durations. Preferences save automatically on this device and are separate from task backups.
 
 ## How the board works
 
@@ -56,6 +58,7 @@ Editing a completed task's ordinary details preserves its completion date and st
 **Goals** are optional, lightweight epics. Open **Goals → New goal**, enter a title and optional description, and optionally enter initial task titles, one per line. These tasks are created in Today with the personal tag in the same save as the goal.
 
 - Open a goal to see its linked tasks and progress, edit its details, or create another task directly in that goal.
+- On the task board, each goal appears on its own flag-marked line, separate from status, checklist progress, and tags.
 - Use **Link an existing task** on the goal, or the optional **Goal** selector in **Edit task**. Each task belongs to at most one goal. Selecting another goal moves the link; **No goal** removes it.
 - **Unlink** keeps the task and its checklist; it only removes the goal association.
 - A goal is **Achieved** when it has at least one linked task and all its tasks are Done. Goals without tasks stay Open. Reopening, adding, moving, or unlinking tasks recalculates progress immediately.
@@ -69,13 +72,34 @@ Editing a completed task's ordinary details preserves its completion date and st
 - Removing the final item leaves an ordinary task with its current status. An empty checklist never automatically completes a task.
 - Goal links and checklist items are stored locally and included in workspace backups. Older tasks and older backups load with no goal and an empty checklist.
 
+## Summary and status history
+
+Open **Summary** to review tasks that are currently Done. Choose Today, Last 7 days, Last 30 days, or All time, then optionally narrow the results to a goal (or No goal) and a tag. The rolling ranges include today and use the device's local calendar. Filters use each task's most recent completion date and its current goal and tags.
+
+The panel shows:
+
+- Completed-task count and average time from creation to the most recent completion.
+- Recorded reopenings, tasks with checklists, and manual versus checklist completion counts.
+- Recorded time and percentage distribution across New, Ongoing, and Done.
+- Individual completed tasks with their goal, completion timestamp, status durations, checklist results, description, and notes. Select a task to open its details.
+
+Task details also include a **Status timing** panel and a chronological status history with the reason for each transition. Open tasks refresh their displayed elapsed time periodically.
+
+### What the timings mean
+
+These are **elapsed calendar durations, not active working time, effort estimates, or Pomodoro totals**. They include time while Dayboard is closed. The latest transition into Done stops a completed task's clock. Time in Done only includes earlier completed intervals followed by a reopening. Reopened tasks leave the completed-work summary until they are completed again.
+
+New tasks record their history from creation. Existing tasks and older backups may only contain the latest status-change timestamp: these are marked as having **partial history**. Dayboard does not invent earlier transitions or completion methods. Unknown durations appear as **—**, and aggregate timing totals include only recorded intervals. A creation-to-completion duration can still be available from the original timestamps even when the earlier status distribution is unknown.
+
+Status history is saved locally with each task and included in backups. Interface language and other device preferences remain separate from task backups.
+
 ## Backups and transfer
 
 Open **Backup** from the navigation to export or import a workspace.
 
 ### Export
 
-**Export JSON backup** creates a `dayboard-YYYY-MM-DD.json` file containing a complete encoded database archive. It includes task and goal records, checklist items, goal links, IDs, notes, tags, and original database timestamps.
+**Export JSON backup** creates a `dayboard-YYYY-MM-DD.json` file containing a complete encoded database archive. It includes task and goal records, checklist items, goal links, status histories, IDs, notes, tags, and original database timestamps.
 
 The JSON file is a backup container, not a plain task list intended for manual editing.
 
@@ -121,13 +145,16 @@ src/
   models.py               Immutable task records and form drafts
   tasks.py                Scheduling and checklist rules, validation, and formatting
   goals.py                Goal validation and derived progress
+  task_history.py         Status transitions and elapsed-time accounting
+  i18n.py                 Translation context and locale-aware formatting
+  translations/           English message keys with Russian and Kazakh catalogs
   state.py                Observable state and persistence actions
   timer_state.py          Session-only Pomodoro countdown and cycle logic
   storage.py              Typed local database access
   backup.py               Versioned JSON backup encoding and validation
   services/backups.py     Save/open file dialogs
   components/             Screen shell, task cards, panels, and feedback
-  views/                  Board, task and goal details/forms, archive, backups, settings
+  views/                  Board, task and goal details/forms, archive, summary, backups, settings
   assets/icon.svg         Application icon
 ```
 
@@ -145,7 +172,9 @@ src/
 | `/goals/:goal_id/edit` | Edit goal |
 | `/goals/:goal_id/tasks/new` | Create task linked to goal |
 | `/archive` | Older completed tasks |
+| `/summary` | Completed-work summary and timing distribution |
 | `/backup` | Backup and transfer |
+| `/settings` | Language, appearance, board, and timer preferences |
 
 ## Working in Flet Studio
 

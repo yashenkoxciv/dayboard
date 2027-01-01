@@ -81,7 +81,8 @@ def Screen(title: str, body: ft.Control, *, tab: str | None = None,
         ),
         navigation_bar=ft.NavigationBar(
             selected_index=tab_index,
-            destinations=[ft.NavigationBarDestination(icon=item.icon, selected_icon=item.selected_icon, label=t(item.label)) for item in TABS],
+            label_behavior=ft.NavigationBarLabelBehavior.ONLY_SHOW_SELECTED,
+            destinations=[ft.NavigationBarDestination(icon=item.icon, selected_icon=item.selected_icon, label=t.tab_label(item.label), tooltip=t(item.label)) for item in TABS],
             on_change=go_to_tab,
         ) if show_tabs and compact else None,
         floating_action_button=ft.FloatingActionButton(
